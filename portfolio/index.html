@@ -1,149 +1,164 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MED EL-BOUKRI | PORTFOLIO</title>
-    <!-- description of the page -->
-    <meta name="description" content="I am a web developer and data scientist with expertise in Python, HTML, CSS, JavaScript, and data analysis. Explore my portfolio to see my past projects and experience.">
-    <!-- keywords of the page -->
-    <meta name="keywords" content="web development, data science, Python, HTML, CSS, JavaScript, data analysis, portfolio">
-    <!-- author of the page -->
-    <meta name="author" content="MOHAMMED EL-BOUKRI">
-    <!-- Open Graph Metadata -->
-    <meta property="og:title" content="Your Portfolio">
-    <meta property="og:description" content="I am a web developer and data scientist with expertise in Python, HTML, CSS, JavaScript, and data analysis.">
-    <meta property="og:image" content="">
-    <meta property="og:url" content="">
-    <!-- make all elements render normally -->
-    <link rel="stylesheet" href="assets/css/reset.css">
-    <!-- main page css file -->
-    <link rel="stylesheet" href="assets/css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mohammed El-Boukri, Software Engineer II at Oracle. Explore six case studies in agentic AI, MCP, retrieval, and data engineering.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#101519">
+  <title>Mohammed El-Boukri · AI Engineering</title>
+  <link rel="canonical" href="https://melboukr.github.io/meeedbkr/">
+  <link rel="stylesheet" href="./src/style.css">
+  <script>
+    try {
+      const preference = localStorage.getItem('observatory-theme');
+      if (preference === 'light' || preference === 'dark') document.documentElement.dataset.theme = preference;
+    } catch {}
+  </script>
 </head>
-
 <body>
-    <!-- fixed content -->
-    <!-- Header -->
-    <header>
-        <div class="container">
-            <div class="logo">
-                <a href="index.html" class="main-effect">Med EL-BOUKRI</a>
-            </div>
-            <nav>
-                <a href="#" class="social-link main-effect" id="linkedin"><img src="assets/imgs/linkedin.svg" alt="linkedin logo"></a>
-                <a href="#" class="social-link main-effect" id="twitter"><img src="assets/imgs/twitter.svg" alt="twitter logo"></a>
-                <a href="#" class="social-link main-effect" id="github"><img src="assets/imgs/github.svg" alt="github logo"></a>
-                <a href="#" class="social-link main-effect" id="kaggle"><img src="assets/imgs/kaggle.svg" alt="kaggle logo"></a>
-                <div id="nav">
-                    <img id="toggle-button" class="main-effect" src="assets/imgs/menu.svg" alt="Navigation Icon">
-                    <ul>
-                        <li id="exit">X</li>
-                        <li><a href="#portfolio">Portfolio</a></li>
-                        <li><a href="#about">About</a></li>
-                        <li><a href="#contact">Contact</a></li>
-                    </ul>
-                </div>
-            </nav>
-        </div>
-        <!-- scrollbar -->
-        <div id="scrollbar">
-            <div id="scroll-body">
-                <a href="#main" class="main-effect active"></a>
-                <a href="#portfolio" class="main-effect"></a>
-                <a href="#about" class="main-effect"></a>
-                <a href="#contact" class="main-effect"></a>
-            </div>
-            <div id="scroll-desc"> scrolldown </div>
-        </div>
-    </header>
-    <!-- Main Content -->
-    <main id="main">
-        <div class="container">
-            <!-- Content goes here -->
-            <div class="row">
-                <div class="col">
-                    <h1>mohammed elboukri</h1>
-                    <hr>
-                    <hr>
-                    <p class="desc">web developer / <br> data scientist</p>
-                </div>
-                <div class="col">
-                    <p id="description">
-                        a versatile professional with expertise in <span> web development</span> (Spring Boot, Laravel, Angular, React) and <span>data science </span>(machine learning, deep learning, Data Analytics, Computer Vision).
-                        <br>
-                        Let's collaborate to create innovative solutions and take your projects to the next level.
-                        <br>
-                        Contact me today and let's get started!
-                    </p>
-                    <a class='button-cta' href='#portfolio'>Start the journey</a>
-                </div>
-            </div>
-        </div>
-    </main>
-    <!-- Portfolio Section -->
-    <section id="portfolio">
-        <div class="container">
-            <!-- Portfolio content goes here -->
-            <div class="row">
-                <div class="col">
-                     <h2>A Journey Through My Work</h2>
-                    <hr>
-                    <hr>
-                    <p class="desc">Discovering My <br> Creative Path</p>
+  <a class="skip-link" href="#projects">Skip to projects</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="./" aria-label="Mohammed El-Boukri, home"><span class="mark" aria-hidden="true">M<span>.</span>E</span> <span>Mohammed El-Boukri</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+    </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Light theme" aria-pressed="false" hidden>
+      <span class="theme-icon" aria-hidden="true"><span></span></span><span id="theme-label">Light</span>
+    </button>
+  </header>
 
-                    <a class='button-cta' href='#'>Portfolio</a>
-                </div>
-                <div class="col">
-                    <img src="assets/imgs/sds1.png" class="img" alt="">
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- About Section -->
-    <section id="about">
-        <div class="container">
-            <!-- About content goes here -->
-            <div class="row">
-                <div class="col">
-                    <h2>A Story of Passion and Creativity</h2>
-                    <hr>
-                    <hr>
-                    <p class="desc">Unveiling My  <br>Creative Odyssey</p>
-                    <a class='button-cta' href='#'>A little about me</a>
-                </div>
-                <div class="col">
-                    
-                    <img src="assets/imgs/about-me.png" class="img" alt="">
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- Contact Section -->
-    <section id="contact">
-        <div class="container">
-            <!-- Contact content goes here -->
-            <div class="row">
-                <div class="col">
-                    <h2>I'd Love to Hear from You</h2>
-                    <hr>
-                    <hr>
-                    <p class="desc">Drop Me a Line</p>
-                    <a class='button-cta' href='#'>contact me</a>
-                </div>
-                <div class="col">
-                    <img src="assets/imgs/about-me.png" class="img" alt="">
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- particles.js container -->
-    <div id="particles-js"></div>
-    <!-- JavaScript Files -->
-    <script src="assets/js/jquery.js"></script>
-    <script src="assets/js/particles.min.js"></script>
-    <script src="assets/js/script.js"></script>
-</body>
-</body>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="role">Software Engineer II · Oracle</p>
+        <h1 id="hero-title">I teach the<br class="display-break"> machine <em>to listen.</em></h1>
+        <p>I build agentic AI systems and the Python services behind them, from the tools an agent calls to the checks that tell me if its answer holds up.</p>
+        <a class="text-link" href="#projects">See the projects <span aria-hidden="true">↘</span></a>
+      </div>
 
+      <figure class="observatory" aria-labelledby="scene-title">
+        <header class="scene-header">
+          <h2 id="scene-title"><span class="signal" aria-hidden="true"></span> The Observatory</h2>
+          <span id="scene-status">Project map</span>
+        </header>
+        <div id="stage" class="stage">
+          <div class="static-map" aria-hidden="true">
+            <div class="map-orbit orbit-outer"></div><div class="map-orbit orbit-inner"></div>
+            <div class="map-core"></div>
+            <i class="map-point point-a"></i><i class="map-point point-b"></i><i class="map-point point-c"></i>
+            <i class="map-point point-d"></i><i class="map-point point-e"></i><i class="map-point point-f"></i>
+          </div>
+          <div id="scene" class="scene" aria-hidden="true"></div>
+          <nav class="landmarks" aria-label="Observatory project landmarks">
+            <a data-project="mcp" href="#mcp"><span class="node"></span><span>MCP</span></a>
+            <a data-project="evidence" href="#evidence"><span class="node"></span><span>Evidence</span></a>
+            <a data-project="retrieval" href="#retrieval"><span class="node"></span><span>Retrieval</span></a>
+            <a data-project="marketplace" href="#marketplace"><span class="node"></span><span>Marketplace</span></a>
+            <a data-project="agents" href="#agents"><span class="node"></span><span>Python agents</span></a>
+            <a data-project="taxi" href="#taxi"><span class="node"></span><span>NYC taxi</span></a>
+          </nav>
+        </div>
+        <figcaption>
+          <span id="scene-hint">Choose a landmark to read its case study.</span>
+          <button id="scene-reset" type="button" hidden>Reset view <span aria-hidden="true">↺</span></button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="projects" class="projects" aria-labelledby="projects-title">
+      <div class="section-heading"><h2 id="projects-title">Selected projects</h2><p>What I built, why I built it that way, and what I verified.</p></div>
+      <div class="project-grid">
+        <article id="mcp" class="project">
+          <details>
+            <summary><div class="project-head"><span class="context">Oracle · 2026</span><h3>MCP server and persistence</h3><p>Typed tools for retrieving data and saving complete agent outputs.</p></div><span class="disclosure" aria-hidden="true"></span></summary>
+            <dl>
+              <dt>Problem</dt><dd>Agents needed a consistent way to query evidence. The application also needed to retrieve exactly what a brief contained on a given date.</dd>
+              <dt>My contribution</dt><dd>I built typed MCP tools, added shared Oracle Database connection pooling, and deployed the tool server to development OKE. I also built the separate FastAPI persistence service.</dd>
+              <dt>Design decision</dt><dd>I kept one tool contract for two storage paths. I validate a brief before atomically replacing its dated snapshot and retain the submitted JSON.</dd>
+              <dt>Verified</dt><dd>Live tool calls passed development acceptance checks. The persistence service was merged separately.</dd>
+            </dl>
+            <p class="stack">Python · MCP · FastAPI · Pydantic · Oracle Database · OKE · OpenTelemetry</p>
+          </details>
+        </article>
+        <article id="evidence" class="project">
+          <details>
+            <summary><div class="project-head"><span class="context">Oracle · 2026</span><h3>Evidence-grounded AI agent</h3><p>A reasoning workflow that checks whether its conclusions follow from the data.</p></div><span class="disclosure" aria-hidden="true"></span></summary>
+            <dl>
+              <dt>Problem</dt><dd>Analysts needed a concise explanation of an observed risk, backed by measurements and clear about uncertainty.</dd>
+              <dt>My contribution</dt><dd>I built the reasoning agent with candidate classification, targeted knowledge retrieval, structured outputs, and recovery for malformed responses.</dd>
+              <dt>Design decision</dt><dd>I kept source measurements deterministic and used a separate evaluator to accept or reject each generated insight.</dd>
+              <dt>Verified</dt><dd>Development checks covered reasoning and output handling. I used Langfuse to inspect tool calls and evaluation results, with redacted trace exports.</dd>
+            </dl>
+            <p class="stack">Python · Pydantic · knowledge retrieval · Langfuse · Docker · Helm</p>
+          </details>
+        </article>
+        <article id="retrieval" class="project">
+          <details>
+            <summary><div class="project-head"><span class="context">Oracle · 2025</span><h3>Enterprise retrieval assistant</h3><p>Multi-agent search across text, tables, code, and structured records.</p></div><span class="disclosure" aria-hidden="true"></span></summary>
+            <dl>
+              <dt>Problem</dt><dd>Engineering questions could depend on prose, a table, a code example, or a record. Each called for a different retrieval approach.</dd>
+              <dt>My contribution</dt><dd>I built a specialist retrieval prototype, connected Oracle APEX to the Python REST backend, and refactored database and embedder initialization.</dd>
+              <dt>Design decision</dt><dd>Combine keyword and vector retrieval, then rerank. Exact technical names and similar phrasing both matter in enterprise search.</dd>
+              <dt>Verified</dt><dd>The prototype, REST integration, and environment-specific initialization were implemented. Ingestion and the wider retrieval stack were team work.</dd>
+            </dl>
+            <p class="stack">Python · Wayflow · Quart · Oracle APEX · Oracle Database · OpenSearch</p>
+          </details>
+        </article>
+        <article id="marketplace" class="project">
+          <details>
+            <summary><div class="project-head"><span class="context">Personal project · Public data</span><h3>Marketplace Operations Copilot</h3><p>Delivery-risk ranking, demand forecasts, and cited answers in one dashboard.</p></div><span class="disclosure" aria-hidden="true"></span></summary>
+            <dl>
+              <dt>Problem</dt><dd>An operations analyst needs to prioritize late orders and trace a forecast or answer back to the underlying data.</dd>
+              <dt>My contribution</dt><dd>I built the local flow from public Olist records through Airflow, Parquet, model training and evaluation, and a FastAPI and React dashboard.</dd>
+              <dt>Design decision</dt><dd>I publish rankings, forecasts, metrics, and narration in one PostgreSQL transaction so the dashboard and chat refer to the same snapshot.</dd>
+              <dt>Verified</dt><dd>A documented local run processed 99,441 orders. On the frozen test set, daily precision at 50 was 54.6% for CatBoost and 47.6% for a deadline-rule baseline.</dd>
+            </dl>
+            <p class="stack">Airflow · Parquet · CatBoost · MLflow · PostgreSQL · FastAPI · React</p>
+          </details>
+        </article>
+        <article id="agents" class="project">
+          <details>
+            <summary><div class="project-head"><span class="context">Personal project · Reference implementations</span><h3>Agentic Python Projects</h3><p>Five small agents with explicit tool contracts and offline tests.</p></div><span class="disclosure" aria-hidden="true"></span></summary>
+            <dl>
+              <dt>Problem</dt><dd>Agent behavior is hard to debug when workflow state and model calls are tightly coupled.</dd>
+              <dt>My contribution</dt><dd>I built a file assistant, a RAG example, a plan-and-execute workflow, a research workflow, and a writer-reviewer pair. The RAG example indexes Markdown with SQLite FTS5.</dd>
+              <dt>Design decision</dt><dd>I injected a model interface so a deterministic fake can exercise tools, state transitions, and errors without a live model.</dd>
+              <dt>Verified</dt><dd>The reference implementations have command-line entry points and offline tests. The live Ollama examples were not verified.</dd>
+            </dl>
+            <p class="stack">Python · Pydantic · SQLite FTS5 · Ollama HTTP adapter</p>
+          </details>
+        </article>
+        <article id="taxi" class="project">
+          <details>
+            <summary><div class="project-head"><span class="context">Personal project · Public data</span><h3>NYC Taxi Data Engineering Lab</h3><p>A replayable batch pipeline from raw trip files to warehouse facts.</p></div><span class="disclosure" aria-hidden="true"></span></summary>
+            <dl>
+              <dt>Problem</dt><dd>A monthly load needs to recover from failures and rerun without duplicating facts.</dd>
+              <dt>My contribution</dt><dd>I built an Airflow pipeline that checksums input files, validates and deduplicates trips, writes Parquet stages, and loads warehouse facts and marts.</dd>
+              <dt>Design decision</dt><dd>I kept intermediate files immutable and committed the warehouse records with a batch ledger. Retries can reuse checked stages and roll back failed loads.</dd>
+              <dt>Verified</dt><dd>Local runs reconciled 5,771,745 fact rows across two months. Replaying January preserved the committed count and load timestamp.</dd>
+            </dl>
+            <p class="stack">Airflow · DuckDB · Polars · Parquet · Oracle Database</p>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section id="experience" class="experience" aria-labelledby="experience-title">
+      <div class="section-heading"><h2 id="experience-title">Experience</h2><p>Oracle · Casablanca, Morocco</p></div>
+      <ol class="timeline">
+        <li><div><h3>Software Engineer II (IC2)</h3><p>Oct 2026 – Present</p></div><p>I build typed agent tools, persistence services, and observability for AI workflows running on Kubernetes.</p></li>
+        <li><div><h3>Software Engineer I (IC1)</h3><p>Jul 2024 – Oct 2026</p></div><p>I worked with data scientists on agent reasoning and evaluation, built enterprise retrieval workflows, and deployed AI services.</p></li>
+        <li><div><h3>Software Engineering Intern</h3><p>Jan 2024 – Jul 2024</p></div><p>I built a configurable Oracle APEX application and prototyped structured-file localization.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <div><strong>Mohammed El-Boukri</strong><span>Software Engineer II · Casablanca</span></div>
+    <nav aria-label="Public profiles"><a href="https://github.com/melboukr">GitHub <span aria-hidden="true">↗</span></a><a href="https://www.linkedin.com/in/melboukr/">LinkedIn <span aria-hidden="true">↗</span></a></nav>
+  </footer>
+  <script type="module" src="./src/main.ts"></script>
+</body>
 </html>
