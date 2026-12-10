@@ -1,8 +1,8 @@
 # Portfolio
 
-This is a static portfolio for GitHub Pages. It uses Vite, TypeScript, and Three.js. The landing page, project case studies, and landmark links are HTML. The 3D scene loads as a separate module and has a static fallback.
+This GitHub Pages portfolio uses Vite, TypeScript, and Three.js. A full-screen 3D world follows native scrolling through an introduction and six project stops. The chapters, case studies, and direct links live in HTML. Visitors can navigate with the arrow keys, on-screen controls, or Projects index.
 
-Use Node.js 24. From this directory:
+Use Node.js 24 from this directory.
 
 ```sh
 npm ci
@@ -11,6 +11,6 @@ npm run build
 npm run preview
 ```
 
-The production path is `/meeedbkr/`. The build includes a redirect for the earlier `/meeedbkr/portfolio/` URL. In the repository’s Pages settings, select **GitHub Actions** as the source. The Portfolio Pages workflow builds on pull requests and deploys from `main`.
+The production path is `/meeedbkr/`. Open that path when previewing the build. The build redirects the earlier `/meeedbkr/portfolio/` URL. The Portfolio Pages workflow builds on pull requests and deploys from `main` through GitHub Actions.
 
-The six landmark anchors in `index.html` point to the case studies on the page. The scene maps those same IDs to objects and camera targets. Keep project descriptions suitable for a public audience and check out-of-repository links while signed out.
+Keep chapter IDs stable for shared links. The order of chapters in `index.html` matches the order of camera stops in the Three.js scene. Check the journey at 360 px and 390 px, including touch scrolling, keyboard navigation, both themes, reduced motion, and a browser with WebGL disabled. Keep project descriptions suitable for a public audience.
