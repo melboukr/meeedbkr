@@ -29,10 +29,7 @@ class RepositoryHealthTests(unittest.TestCase):
 
         self.assertFalse(has_required_failure(results))
         self.assertTrue(
-            any(
-                not result.passed and result.level is CheckLevel.RECOMMENDED
-                for result in results
-            )
+            any(not result.passed and result.level is CheckLevel.RECOMMENDED for result in results)
         )
 
     def test_mixed_case_readme_is_detected(self) -> None:

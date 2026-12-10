@@ -54,10 +54,7 @@ def _has_project_marker(repository_root: Path) -> bool:
 
 
 def _has_tests(repository_root: Path) -> bool:
-    return any(
-        (repository_root / pattern).exists()
-        for pattern in TEST_PATTERNS
-    )
+    return any((repository_root / pattern).exists() for pattern in TEST_PATTERNS)
 
 
 def evaluate_repository(repository_root: Path) -> tuple[CheckResult, ...]:
@@ -109,10 +106,7 @@ def format_report(results: tuple[CheckResult, ...]) -> str:
 
 def has_required_failure(results: tuple[CheckResult, ...]) -> bool:
     """Return True only when a required repository property is missing."""
-    return any(
-        not result.passed and result.level is CheckLevel.REQUIRED
-        for result in results
-    )
+    return any(not result.passed and result.level is CheckLevel.REQUIRED for result in results)
 
 
 def main() -> int:
