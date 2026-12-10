@@ -1,0 +1,17 @@
+.DS_Store
+.idea/
+.vscode/
+*.log
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+target/
+build/
+dist/
+*.class
+*.o
+*.out
