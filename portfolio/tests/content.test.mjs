@@ -96,3 +96,37 @@ test('chamber entrances follow the editable category when a project moves', () =
   assert.equal(stops[0].category, 'bookend');
   assert.equal(stops.at(-1).category, 'bookend');
 });
+
+test('each authored demonstration and its measurements reach the 3D chamber', () => {
+  const content = loadContent();
+  const stops = readStops(renderHome(content));
+  for (const project of content.projects) {
+    const stop = stops.find(entry => entry.id === project.id);
+    if (project.steps) assert.deepEqual(stop.steps, project.steps);
+    assert.deepEqual(stop.exhibit, project.exhibit);
+    assert.ok(stop.steps.length > 0);
+  }
+  delete content.projects[0].steps;
+  const [firstProject] = readStops(renderHome(content)).filter(stop => stop.id === content.projects[0].id);
+  assert.equal(firstProject.steps[0].caption, content.projects[0].contribution);
+});
+
+test('role details and project links live in the capsule', () => {
+  const content = loadContent();
+  const stops = readStops(renderHome(content));
+  for (const role of content.experience.roles) {
+    const chamber = stops.find(stop => stop.id === 'role-' + role.id);
+    assert.equal(chamber.steps.map(step => step.caption).join(' '), role.contributions.map(c => c.text).join(' '));
+    assert.deepEqual(chamber.links.map(link => link.url), role.relatedProjects.map(id => '#' + id));
+    assert.ok(renderExperience(content, role.id).includes('data-chamber="../../#role-' + role.id + '"'));
+  }
+  assert.equal(stops.at(-1).links[0].url, '#experience');
+});
+
+test('empty or incomplete demonstration stages identify the invalid project field', () => {
+  const content = loadContent();
+  content.projects[0].steps = [];
+  assert.throws(() => validateContent(content), /projects\[0\]\.steps/);
+  content.projects[0].steps = [{ title: 'Replay the batch' }];
+  assert.throws(() => validateContent(content), /steps\[0\]\.caption/);
+});

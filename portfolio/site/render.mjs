@@ -102,12 +102,33 @@ function projectChapter(project, index, labels) {
         <dl class="capsule-story">
           ${story}
         </dl>
+        ${project.steps?.length ? `<ol class="capsule-demonstration">${project.steps.map(step => `<li><strong>${escape(step.title)}</strong> ${escape(step.caption)}</li>`).join('')}</ol>` : ''}
         <p class="capsule-stack">${escape(stack.join(' · '))}</p>
         ${links?.length ? `<ul class="capsule-links">${links.map(({ label, url }) => `<li><a href="${external(url)}">${escape(label)} ${arrow()}</a></li>`).join('')}</ul>` : ''}`,
     index === 0 ? 'projects' : undefined);
 }
 
-function roleChapter(role, index, labels) {
+function relatedChambers(role, projects) {
+  return role.relatedProjects.map(id => ({
+    label: projects.find(project => project.id === id).title,
+    url: '#' + id,
+  }));
+}
+
+function roleSteps(role) {
+  // A physical plaque needs shorter passages than its screen-reader counterpart.
+  return role.contributions.flatMap(({ title, text }) => {
+    const pages = [];
+    for (const sentence of text.split(/(?<=[.!?])\s+/u)) {
+      const last = pages.length - 1;
+      if (last >= 0 && pages[last].length + sentence.length < 145) pages[last] += ' ' + sentence;
+      else pages.push(sentence);
+    }
+    return pages.map(caption => ({ title, caption }));
+  });
+}
+
+function roleChapter(role, index, labels, projects) {
   const id = `role-${role.id}`;
   return capsuleStop(id, `
         ${capsuleKicker(roleKicker(role))}
@@ -116,7 +137,7 @@ function roleChapter(role, index, labels) {
         <dl class="capsule-story">
           ${role.contributions.map(({ title, text }) => `<dt>${escape(title)}</dt><dd>${escape(text)}</dd>`).join('\n          ')}
         </dl>
-        <a class="capsule-role-link" href="./experience/${escape(role.id)}/">${escape(labels.roleDetails)} ${arrow()}</a>`,
+        ${role.relatedProjects.length ? `<nav class="capsule-links" aria-label="${escape(labels.related)}">${relatedChambers(role, projects).map(link => `<a href="${escape(link.url)}">${escape(link.label)} ${arrow()}</a>`).join(' ')}</nav>` : ''}`,
     index === 0 ? 'experience' : undefined);
 }
 
@@ -140,7 +161,8 @@ function capsuleRoute({ profile, projects, experience, journey, labels }, chrono
       title: role.title,
       caption: role.caption ?? role.summary,
       kicker: roleKicker(role),
-      links: [{ label: labels.roleDetails, url: `./experience/${role.id}/` }],
+      steps: roleSteps(role),
+      links: relatedChambers(role, projects),
     })),
     ...projects.map((project) => ({
       id: project.id,
@@ -148,6 +170,12 @@ function capsuleRoute({ profile, projects, experience, journey, labels }, chrono
       scene: project.scene ?? project.exhibit?.scene,
       title: project.title,
       caption: project.caption,
+      steps: project.steps ?? [
+        { title: labels.caseStudy.contribution, caption: project.contribution },
+        { title: labels.caseStudy.decision, caption: project.decision },
+        { title: labels.caseStudy.verified, caption: project.verified },
+      ],
+      exhibit: project.exhibit,
       kicker: projectKicker(project, labels),
       links: project.links?.map(({ label, url }) => ({ label, url: webUrl(url) })),
     })),
@@ -158,7 +186,7 @@ function capsuleRoute({ profile, projects, experience, journey, labels }, chrono
       title: [...end.heading.lines, end.heading.emphasis].join(' '),
       caption: end.caption,
       kicker: [currentRole.employer, profile.location].join(' · '),
-      links: [{ label: experience.title, url: './experience/' }, ...contacts],
+      links: [{ label: experience.title, url: '#experience' }, ...contacts],
     },
   ];
 }
@@ -187,14 +215,14 @@ export function renderHome(content) {
         <p class="capsule-identity">${escape(currentRole.title)} · ${escape(currentRole.employer)}</p>
         <p class="capsule-lead">${heading(start.heading)}</p>
         <p>${escape(start.description)}</p>`)}
-    ${chronologicalRoles.map((role, index) => roleChapter(role, index, labels)).join('\n    ')}
+    ${chronologicalRoles.map((role, index) => roleChapter(role, index, labels, projects)).join('\n    ')}
     ${projects.map((project, index) => projectChapter(project, index, labels)).join('\n    ')}
     ${capsuleStop('end', `
         ${capsuleKicker(profile.location)}
         <h2 id="end-title">${heading(end.heading)}</h2>
         <p class="capsule-lead">${escape(end.caption)}</p>
         <nav class="capsule-links" aria-label="${escape(labels.profileNavigation)}">
-          <a href="./experience/">${escape(experience.title)} ${arrow()}</a>
+          <a href="#experience">${escape(experience.title)} ${arrow()}</a>
           ${profile.links.map(({ label, description, url }) => `<a href="${external(url)}" title="${escape(description)}">${escape(label)} ${arrow()}</a>`).join('\n          ')}
         </nav>`)}
   </main>
@@ -296,7 +324,7 @@ export function renderExperience({ profile, projects, experience, labels }, role
   });
 
   return `${head}
-<body class="career-page">
+<body class="career-page" data-chamber="${prefix}#${role ? `role-${escape(role.id)}` : 'experience'}">
   <a class="skip-link" href="#career-main">${escape(labels.skipContent)}</a>
   ${careerHeader(profile, experience, labels, prefix, role)}
   <main id="career-main" class="career-shell">

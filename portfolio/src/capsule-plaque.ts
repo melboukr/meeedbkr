@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+export type CapsuleStep = Readonly<{ title: string; caption: string }>;
 type PlaqueLink = Readonly<{ label: string; url: string }>;
 type PlaqueStop = Readonly<{
   id: string;
@@ -9,6 +10,7 @@ type PlaqueStop = Readonly<{
   caption: string;
   kicker: string;
   links?: readonly PlaqueLink[];
+  steps?: readonly CapsuleStep[];
 }>;
 
 const plaqueWidth = 8;
@@ -84,8 +86,10 @@ function paintLines(ink: CanvasRenderingContext2D, type: ReturnType<typeof fitTe
   type.lines.forEach((line, index) => ink.fillText(line, left, top + index * type.lineHeight));
 }
 
-function paintFace(stop: PlaqueStop, index: number, openHeight: number) {
-  const { surface, ink } = makeCanvas(textureWidth, textureHeight);
+function paintFace(ink: CanvasRenderingContext2D, stop: PlaqueStop, index: number, openHeight: number, stageIndex: number | null) {
+  const step = stageIndex === null ? undefined : stop.steps?.[stageIndex];
+  const headline = step?.title ?? stop.title;
+  const description = step?.caption ?? stop.caption;
   const paper = ink.createLinearGradient(0, 0, textureWidth, textureHeight);
   paper.addColorStop(0, '#292520');
   paper.addColorStop(0.62, '#1c1d19');
@@ -97,37 +101,38 @@ function paintFace(stop: PlaqueStop, index: number, openHeight: number) {
   ink.strokeRect(22, 20, textureWidth - 44, textureHeight - 40);
   ink.textBaseline = 'top';
 
-  const labelTop = 71;
+  const labelTop = step ? 55 : 71;
+  const counterWidth = step ? 164 : 92;
+  const counter = stageIndex !== null && step ? `${stageIndex + 1} / ${stop.steps?.length}` : String(index + 1).padStart(2, '0');
   ink.strokeStyle = '#997352';
   ink.lineWidth = 2;
-  ink.strokeRect(inset, labelTop - 4, 92, 61);
-  ink.font = `600 37px ${numerals}`;
+  ink.strokeRect(inset, labelTop - 4, counterWidth, 61);
+  ink.font = `600 ${step ? 33 : 37}px ${numerals}`;
   ink.fillStyle = '#e1a97d';
   ink.textAlign = 'center';
-  ink.fillText(String(index + 1).padStart(2, '0'), inset + 46, labelTop + 9);
+  ink.fillText(counter, inset + counterWidth / 2, labelTop + 9);
   ink.textAlign = 'left';
 
-  const kicker = fitText(ink, stop.kicker, 50, contentWidth - 115, 65, 600, 1.14, 1);
-  paintLines(ink, kicker, inset + 118, labelTop + (54 - kicker.size) / 2, '#dca779', 600);
+  const kicker = fitText(ink, step ? stop.title : stop.kicker, 50, contentWidth - counterWidth - 24, 65, 600, 1.14, 1);
+  paintLines(ink, kicker, inset + counterWidth + 24, labelTop + (54 - kicker.size) / 2, '#dca779', 600);
   const rule = ink.createLinearGradient(inset, 0, textureWidth - inset, 0);
   rule.addColorStop(0, '#b98259');
   rule.addColorStop(1, '#5a4e3f');
   ink.fillStyle = rule;
-  ink.fillRect(inset, 162, contentWidth, 3);
+  ink.fillRect(inset, step ? 144 : 162, contentWidth, 3);
 
-  const titleTop = 211;
-  const captionGap = 28;
+  const titleTop = step ? 176 : 211;
+  const captionGap = step ? 21 : 28;
   const textHeight = openHeight - titleTop;
-  const maxTitleHeight = stop.caption ? textHeight * .59 : textHeight;
-  const title = fitText(ink, stop.title, index === 0 ? 147 : 128, contentWidth, maxTitleHeight, 700, 1.02, 2);
+  const maxTitleHeight = description ? textHeight * (step ? .47 : .59) : textHeight;
+  const title = fitText(ink, headline, step ? 119 : index === 0 ? 147 : 128, contentWidth, maxTitleHeight, 700, 1.02, 2);
   paintLines(ink, title, inset, titleTop, '#f4eddc', 700);
 
-  if (stop.caption) {
+  if (description) {
     const captionTop = titleTop + title.height + captionGap;
-    const caption = fitText(ink, stop.caption, 67, contentWidth - 30, openHeight - captionTop, 400, 1.19, 4);
+    const caption = fitText(ink, description, step ? 79 : 67, contentWidth - (step ? 0 : 30), openHeight - captionTop, 400, 1.16, step ? 6 : 4);
     paintLines(ink, caption, inset, captionTop, '#dbd2bf', 400);
   }
-  return surface;
 }
 
 function makeLink(link: PlaqueLink, width: number, height: number) {
@@ -177,7 +182,7 @@ function makeLink(link: PlaqueLink, width: number, height: number) {
   return button;
 }
 
-export function createPlaque(stop: PlaqueStop, index: number): THREE.Group {
+export function createPlaque(stop: PlaqueStop, index: number) {
   const plaque = new THREE.Group();
   plaque.name = `Time vault plaque: ${stop.id}`;
 
@@ -197,9 +202,21 @@ export function createPlaque(stop: PlaqueStop, index: number): THREE.Group {
   const buttonBottom = textureHeight - 66;
   const buttonTop = buttonBottom - rows * rowHeight - Math.max(0, rows - 1) * gap;
   const openHeight = rows ? buttonTop - 38 : textureHeight - 72;
-  const face = canvasPlane(paintFace(stop, index, openHeight), faceWidth, faceHeight);
+  const updateScale = stop.steps?.length ? .72 : 1;
+  const { surface, ink } = makeCanvas(Math.round(textureWidth * updateScale), Math.round(textureHeight * updateScale));
+  ink.scale(surface.width / textureWidth, surface.height / textureHeight);
+  paintFace(ink, stop, index, openHeight, null);
+  const face = canvasPlane(surface, faceWidth, faceHeight);
   face.position.z = 0.1;
   plaque.add(face);
+  let paintedStage: number | null = null;
+
+  function setStage(next: number | null) {
+    if (paintedStage === next) return;
+    paintFace(ink, stop, index, openHeight, next);
+    if (face.material.map) face.material.map.needsUpdate = true;
+    paintedStage = next;
+  }
 
   if (rows) {
     const buttonWidth = Math.min(760, (contentWidth - (columns - 1) * gap) / columns);
@@ -229,5 +246,5 @@ export function createPlaque(stop: PlaqueStop, index: number): THREE.Group {
     }
   }
 
-  return plaque;
+  return { object: plaque, setStage };
 }

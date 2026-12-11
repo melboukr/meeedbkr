@@ -1,6 +1,18 @@
 import * as THREE from 'three';
-import { createPlaque } from './capsule-plaque';
+import { createPlaque, type CapsuleStep } from './capsule-plaque';
 import { createChamberGate } from './chamber-gate';
+import { createWorkDemo } from './work-demo';
+import { createPersonalDemo } from './personal-demo';
+
+interface CapsuleExhibit {
+  groups?: readonly { label: string; count: number }[];
+  rows?: readonly { label: string; value: number }[];
+}
+
+interface ExhibitDemo {
+  object: THREE.Group;
+  setProgress(value: number): void;
+}
 
 export interface CapsuleStop {
   id: string;
@@ -10,6 +22,8 @@ export interface CapsuleStop {
   caption: string;
   kicker: string;
   links?: readonly { label: string; url: string }[];
+  steps?: readonly CapsuleStep[];
+  exhibit?: CapsuleExhibit;
 }
 
 const lowerDeck = -5.35;
@@ -21,8 +35,14 @@ const crossingEnd = .64;
 const closingEnd = .76;
 const gateFrontDistance = 14.9;
 const gateBackDistance = 9.8;
+const exhibitDeck = -3.60;
+const portraitMachineLift = 1.25;
 const fullCircle = Math.PI * 2;
 const point = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+function inspectionStage(amount: number, count: number) {
+  return amount > 0 && count > 0 ? Math.min(count - 1, Math.floor(amount * count)) : null;
+}
 
 export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly CapsuleStop[], reduced: boolean, light: boolean) {
   if (!stops.length) throw new Error('The time vault requires at least one stop.');
@@ -250,197 +270,6 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     }
   }
 
-  function toolVault(parent: THREE.Group) {
-    platform(parent, 5.4);
-    const rack = new THREE.Group();
-    rack.rotation.y = -.25;
-    parent.add(rack);
-    box(rack, 0, -.43, -.96, 3.1, 6.87, 2.52, graphite);
-    box(rack, 0, -.46, .33, 2.72, 6.43, .18, metal);
-    for (const side of [-1, 1]) {
-      box(rack, side * 1.44, -.39, .49, .12, 6.55, .19, gold);
-      box(rack, side * 1.37, -.35, .61, .043, 5.95, .038, ice);
-    }
-    for (let index = 0; index < 7; index++) {
-      const y = -3.13 + index * .84;
-      box(rack, 0, y, .50, 2.39, .56, .316, stone);
-      box(rack, -.36, y, .677, .98, .054, .052, amber);
-      box(rack, .87, y, .683, .19, .082, .04, index % 3 ? ice : amber);
-    }
-    for (const side of [-1, 1]) {
-      const chamber = new THREE.Group();
-      chamber.position.set(side * 3.37, -2.37, .51);
-      chamber.rotation.y = side * -.24;
-      parent.add(chamber);
-      mesh(chamber, angularPlate, brass).scale.set(.98, .22, 1.03);
-      mesh(chamber, unitPlate, glass, 0, .91, 0).scale.set(.77, 1.65, .77);
-      orb(chamber, 0, .91, 0, .46, side === 1 ? honey : ice);
-      mesh(chamber, angularPlate, graphite, 0, 1.78, 0).scale.set(.86, .20, .91);
-      halo(chamber, 0, 1.0, .58, 2.8, 2.8, side === 1 ? goldHalo : blueHalo);
-      for (let wireIndex = 0; wireIndex < 3; wireIndex++) {
-        const y = -.21 + wireIndex * .53;
-        wire(parent, [point(side * 1.10, y, .525), point(side * 1.98, y, 1.61), point(side * 3.42, y - .4, 1.50), point(side * 3.53, -1.49, .87)], .040, wireIndex === 1 ? gold : brass);
-      }
-    }
-  }
-
-  function evidenceArray(parent: THREE.Group) {
-    platform(parent, 5.6, .80);
-    const geometry = new THREE.PlaneGeometry(8.7, 6.4, 25, 21);
-    const position = geometry.getAttribute('position');
-    for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i);
-      const y = position.getY(i);
-      const crest = Math.max(0, 1.5 - Math.hypot(x + 1.57, y - .40) * .52);
-      position.setZ(i, .36 + crest * (.92 + .16 * Math.sin(x * 2.8 + y * 3.2)) + .16 * Math.cos(y * 3.1 + x));
-    }
-    geometry.computeVertexNormals();
-    const landscape = mesh(parent, geometry, metal, 0, -3.7, -.03);
-    landscape.rotation.x = -Math.PI / 2;
-    const topology = new THREE.LineSegments(new THREE.WireframeGeometry(geometry), new THREE.LineBasicMaterial({ color: 0xe3954a, transparent: true, opacity: .37 }));
-    topology.position.set(0, -3.68, -.03);
-    topology.rotation.x = landscape.rotation.x;
-    parent.add(topology);
-
-    const scope = new THREE.Group();
-    scope.position.set(.40, 1.34, -.50);
-    scope.rotation.set(.91, -.36, -.16);
-    parent.add(scope);
-    ring(scope, 0, 0, -.12, 3.40, .20, metal);
-    ring(scope, 0, 0, .09, 3.31, .063, gold);
-    const scanner = ring(scope, 0, 0, .24, 2.81, .054, amber, 3.46);
-    move(scanner, 'z', .29);
-    ring(scope, 0, 0, .12, 1.58, .052, ice, 4.76);
-    orb(scope, 0, 0, .04, .60, glass);
-    halo(scope, 0, 0, .18, 4.3, 4.3, blueHalo);
-    for (let target = 0; target < 5; target++) {
-      const x = (target - 2) * 1.08;
-      rod(parent, point(.40, 1.34, -.50), point(x, -2.6 + (target === 1 ? .42 : 0), 1.01 + Math.sin(target) * .6), .016, target === 1 ? amber : ice);
-      orb(parent, x, -2.50 + (target === 1 ? .42 : 0), 1.01 + Math.sin(target) * .6, .105, target === 1 ? amber : ice);
-    }
-    for (const side of [-1, 1]) {
-      rod(parent, point(side * 4.72, -3.9, -1.48), point(side * 3.1, .64, -1.12), .14, gold);
-    }
-  }
-
-  function library(parent: THREE.Group) {
-    platform(parent, 5.7, .80);
-    for (let bay = 0; bay < 6; bay++) {
-      const x = (bay - 2.5) * 1.46;
-      const y = 6.87 - Math.abs(x) * .87;
-      const bank = new THREE.Group();
-      bank.position.set(x, -3.88, -.57 - y * .23);
-      bank.rotation.y = -x * .11;
-      parent.add(bank);
-      box(bank, 0, y / 2, 0, 1.2, y, .84, graphite);
-      box(bank, 0, y, 0, 1.33, .17, 1.03, gold);
-      for (let shelf = 0; shelf < y * 1.48; shelf++) {
-        const height = .29 + shelf * .61;
-        box(bank, 0, height, .45, 1.11, .15, .12, brass);
-        for (let document = 0; document < 5; document++) {
-          const color = (bay * 3 + shelf + document * 2) % 8 === 0 ? amber : bone;
-          box(bank, -.44 + document * .20, height + .23, .47, .084, .16 + (document % 3) * .055, .10, color);
-        }
-      }
-    }
-    const gateway = ring(parent, 0, -.50, -3.14, 4.85, .11, brass, Math.PI);
-    gateway.scale.y = .92;
-    const terminal = new THREE.Group();
-    terminal.rotation.set(-.14, -.29, 0);
-    terminal.position.set(0, -1.64, 2.18);
-    parent.add(terminal);
-    box(terminal, 0, 0, 0, 3.12, 1.85, .35, metal);
-    box(terminal, 0, 0, .20, 2.84, 1.54, .06, stone);
-    for (let index = 0; index < 5; index++) {
-      box(terminal, -.48 + index * .145, .52 - index * .25, .25, 1.35 - index * .17, .042, .036, index === 0 ? amber : ice);
-    }
-    rod(parent, point(0, -3.89, 1.37), point(0, -1.76, 2.03), .19, graphite);
-    for (const side of [-1, 1]) wire(parent, [point(side * 3.49, .44, -1.49), point(side * 2.69, .99, -.38), point(side * 1.42, .18, .55), point(0, -.74, 1.92)], .035, side > 0 ? gold : ice);
-  }
-
-  function marketplace(parent: THREE.Group) {
-    platform(parent, 5.6, .86);
-    const pallets = [
-      [-3.02, -.76, 3], [-.95, -1.76, 4], [1.34, -.52, 2], [3.34, .78, 3], [.27, 1.67, 1], [-2.09, 2.67, 1],
-    ];
-    pallets.forEach(([x, z, layers], index) => {
-      for (let tier = 0; tier < layers; tier++) {
-        const y = -3.55 + tier * .69;
-        const color = (tier + index) % 4 === 0 ? gold : tier % 2 ? graphite : metal;
-        box(parent, x, y, z, 1.75, .64, 1.11, color);
-        box(parent, x, y + .21, z + .57, 1.70, .028, .046, bone);
-        for (let notch = 0; notch < 7; notch++) {
-          box(parent, x - .65 + notch * .216, y - .03, z + .58, .048, .38, .034, brass);
-        }
-      }
-    });
-    for (let route = 0; route < 3; route++) {
-      const offset = (route - 1) * .53;
-      const start = point(-3.72 + offset, -2.51, 1.80);
-      const end = point(3.62 + offset, -1.91, -.37);
-      const color = route === 1 ? ice : route === 0 ? brass : amber;
-      wire(parent, [start, point(-2.1 + offset, 1.4 + route * .8, .82), point(1.7 + offset, 1.8 + route * .65, -.51), end], .053, color);
-      orb(parent, start.x, start.y, start.z, .14, color);
-      orb(parent, end.x, end.y, end.z, .14, color);
-    }
-    const carriage = box(parent, 1, 2.13, .69, .84, .44, .69, brass);
-    carriage.rotation.set(.2, -.36, .20);
-    box(carriage, 0, 0, .52, .80, .10, .07, amber);
-    rod(parent, point(-4.5, -3.85, -2.94), point(-4.5, 2.7, -2.94), .11, graphite);
-    rod(parent, point(-4.5, 2.7, -2.94), point(3.73, 2.7, -2.94), .10, gold);
-  }
-
-  function agentLab(parent: THREE.Group) {
-    platform(parent, 5.35, .76, -4.02, true);
-    const center = point(.16, .02, 0);
-    const frame = new THREE.Group();
-    frame.position.copy(center);
-    parent.add(frame);
-    const prism = mesh(frame, new THREE.DodecahedronGeometry(1.48), brass);
-    prism.rotation.set(.31, .33, .34);
-    move(prism, 'y', .24);
-    const wireframe = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.79, 0)), new THREE.LineBasicMaterial({ color: 0xffb966 }));
-    frame.add(wireframe);
-    move(wireframe, 'y', -.18);
-    ring(frame, 0, 0, 0, 2.22, .066, ice, 4.44).rotation.set(.43, -.64, .34);
-    halo(frame, 0, 0, .88, 5.9, 5.9, blueHalo);
-    for (let index = 0; index < 5; index++) {
-      const angle = .36 + index * fullCircle / 5;
-      const x = Math.cos(angle) * 3.79;
-      const y = Math.sin(angle) * 2.83 - .13;
-      const z = .68 + Math.sin(angle * 2) * .41;
-      const node = orb(parent, x, y, z, .48, [honey, bone, glass][index % 3]);
-      move(node, 'y', .13);
-      ring(parent, x, y, z + .13, .71, .045, index % 2 ? amber : ice, 5.24).rotation.set(.16, x * -.13, -angle / 3);
-      wire(parent, [center, point(x * .57, y * .63, 1.27), point(x, y, z)], .034, index % 2 ? gold : ice);
-      rod(parent, point(x, -3.93, z - .13), point(x, y - .32, z - .13), .033, metal);
-    }
-  }
-
-  function batchWorks(parent: THREE.Group) {
-    platform(parent, 5.78, .84);
-    for (let lane = 0; lane < 6; lane++) {
-      const x = (lane - 2.5) * 1.25;
-      for (const offset of [-.26, .26]) {
-        wire(parent, [point(x + offset, -3.70, 3.9), point(x + offset, -3.36, 1.08), point(x * .91 + offset, -2.3, -1.16), point(x * .73 + offset, .4 + lane * .23, -4.36)], .045, offset > 0 ? gold : metal);
-      }
-      for (let batch = 0; batch < 3; batch++) {
-        const z = 3.34 - batch * 1.17 - lane % 2 * .41;
-        const y = -3.35 + batch * .24;
-        box(parent, x, y, z, .73, .33, .72, (lane + batch) % 3 ? metal : brass);
-        box(parent, x, y + .18, z, .45, .035, .31, lane % 2 ? ice : amber);
-      }
-    }
-    for (let shelf = 0; shelf < 5; shelf++) {
-      const height = -.68 + shelf * .68;
-      box(parent, 0, height, -4.32, 7.86 - .48 * shelf, .28, .65, metal);
-      box(parent, 0, height, -3.98, 7.22 - .45 * shelf, .043, .044, shelf % 2 ? ice : amber);
-    }
-    for (const side of [-1, 1]) {
-      rod(parent, point(side * 4.53, -3.9, -4.44), point(side * 3.14, 2.05, -4.44), .16, graphite);
-    }
-  }
-
   function departure(parent: THREE.Group) {
     platform(parent, 5.68, .81);
     const vault = ring(parent, 0, .20, -2.87, 4.57, .25, metal, 3.98);
@@ -542,9 +371,8 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
   }
 
   const factories = new Map<string, (group: THREE.Group) => void>([
-    ['signal', orrery], ['mcp', toolVault], ['evidence', evidenceArray], ['archive', library],
-    ['marketplace', marketplace], ['orchestrator', agentLab], ['taxi', batchWorks], ['exitBeacon', departure],
-    ['internship', prototypeBench], ['ic1', applicationLayers], ['ic2', operationsTower],
+    ['signal', orrery], ['exitBeacon', departure], ['internship', prototypeBench],
+    ['ic1', applicationLayers], ['ic2', operationsTower],
   ]);
   const colors = [0xff9f42, 0xffb056, 0x95b9d6, 0xffb16b, 0xe49149, 0x9cbbdf, 0xe1b56b, 0xff9834].map((hex) => new THREE.Color(hex));
   const rooms = stops.map((stop, index) => ({
@@ -552,7 +380,10 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     center: point(Math.sin(index * .92) * 6.4, 0, -pitch * index),
     group: undefined as THREE.Group | undefined,
     exhibit: undefined as THREE.Group | undefined,
-    plaque: undefined as THREE.Group | undefined,
+    plaque: undefined as ReturnType<typeof createPlaque> | undefined,
+    demo: undefined as ExhibitDemo | undefined,
+    machine: undefined as { baseY: number; riser: THREE.Group } | undefined,
+    demoProgress: -1,
     lean: index % 2 ? 1 : -1,
   }));
 
@@ -703,6 +534,41 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     batchBoxes(frame);
   }
 
+  function contributionRail(count: number): ExhibitDemo {
+    const object = new THREE.Group();
+    const columns = Math.min(6, count);
+    const cardWidth = 6.35 / columns;
+    box(object, 0, -3.54, 2.23, 6.79, .19, 1.59, graphite);
+    box(object, 0, -3.45, 3.02, 6.53, .061, .10, brass);
+    const cards = Array.from({ length: count }, (_, index) => {
+      const column = index % columns;
+      const row = Math.floor(index / columns);
+      const group = new THREE.Group();
+      group.position.set((column - (columns - 1) / 2) * cardWidth, -3.22, 2.64 - row * .65);
+      object.add(group);
+      box(group, 0, 0, 0, cardWidth * .83, .29, .46, metal);
+      box(group, 0, .156, -.01, cardWidth * .74, .048, .39, brass);
+      const light = box(group, 0, .147, .249, cardWidth * .56, .039, .043, amber);
+      const mark = box(group, 0, .184, .106, cardWidth * .39, .021, .029, bone);
+      return { group, light, mark };
+    });
+    return {
+      object,
+      setProgress(amount) {
+        const stageIndex = inspectionStage(amount, count);
+        cards.forEach(({ group, light, mark }, index) => {
+          const active = index === stageIndex;
+          const inspected = stageIndex !== null && index < stageIndex;
+          group.position.y = active ? -2.76 : -3.22;
+          group.rotation.x = active ? -.21 : 0;
+          group.position.z = (active ? 2.78 : 2.64) - Math.floor(index / columns) * .65;
+          light.visible = active || inspected;
+          mark.visible = !active;
+        });
+      },
+    };
+  }
+
   function build(index: number) {
     const room = rooms[index];
     if (room.group) return;
@@ -721,8 +587,32 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     const exhibit = new THREE.Group();
     group.add(exhibit);
     room.exhibit = exhibit;
-    (factories.get(room.stop.scene ?? '') ?? archiveArtifact)(exhibit);
-    batchBoxes(exhibit);
+    const scene = room.stop.scene ?? '';
+    const data = room.stop.exhibit ?? {};
+    const project = createWorkDemo(scene, data) ?? createPersonalDemo(scene, data);
+    if (project) {
+      platform(exhibit, 5.16, .74, exhibitDeck, true);
+      const riser = new THREE.Group();
+      riser.position.y = exhibitDeck + .055;
+      exhibit.add(riser);
+      mesh(riser, angularPlate, graphite, 0, .49, 0).scale.set(4.57, .935, 2.76);
+      mesh(riser, angularPlate, brass, 0, .92, 0).scale.set(4.73, .073, 2.91);
+      mesh(riser, angularPlate, metal, 0, .96, 0).scale.set(4.67, .086, 2.87);
+      box(riser, 0, .84, 2.76, 2.32, .023, .044, room.stop.category === 'personal' ? ice : amber);
+      const baseY = riser.position.y - new THREE.Box3().setFromObject(project.object).min.y;
+      project.object.position.y = baseY;
+      exhibit.add(project.object);
+      room.demo = project;
+      room.machine = { baseY, riser };
+    } else {
+      (factories.get(scene) ?? archiveArtifact)(exhibit);
+      batchBoxes(exhibit);
+      const count = room.stop.steps?.length ?? 0;
+      if (count) {
+        room.demo = contributionRail(count);
+        exhibit.add(room.demo.object);
+      }
+    }
   }
 
   function clean(group: THREE.Object3D) {
@@ -746,6 +636,7 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
   }
 
   let progress = 0;
+  let inspection = 0;
   let time = 0;
   let lowMotion = reduced;
   let focusUrl: string | null = null;
@@ -779,16 +670,23 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
       room.exhibit.position.y = shortPhone && index === 0 ? .40 : 0;
       room.exhibit.scale.setScalar(shortPhone && index === 0 ? .93 : 1);
     }
-    if (!room.plaque) return;
+    if (room.machine && room.demo) {
+      const lift = portrait ? portraitMachineLift : 0;
+      room.machine.riser.visible = portrait;
+      room.machine.riser.scale.y = portrait ? lift : 1;
+      room.demo.object.position.y = room.machine.baseY + lift;
+    }
+    const plaque = room.plaque?.object;
+    if (!plaque) return;
     const widePhone = Math.min(1, viewportWidth / 410);
     if (portrait) {
-      room.plaque.position.set(.12, viewportHeight < 700 ? -3.20 : -3.05, 8.47);
-      room.plaque.rotation.set(-.09, .025, 0);
-      room.plaque.scale.setScalar(1.03 * widePhone);
+      plaque.position.set(.12, viewportHeight < 700 ? -3.20 : -3.05, 8.47);
+      plaque.rotation.set(-.09, .025, 0);
+      plaque.scale.setScalar(1.03 * widePhone);
     } else {
-      room.plaque.position.set(-6.17, .12, 6.19);
-      room.plaque.rotation.set(-.055, .18, 0);
-      room.plaque.scale.setScalar(.86);
+      plaque.position.set(-6.17, .12, 6.19);
+      plaque.rotation.set(-.055, .18, 0);
+      plaque.scale.setScalar(.86);
     }
   }
 
@@ -800,10 +698,10 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
       room.group.visible = distance <= 2;
       if (distance <= 1 && !room.plaque) {
         room.plaque = createPlaque(room.stop, index);
-        room.group.add(room.plaque);
+        room.group.add(room.plaque.object);
       } else if (distance > 1 && room.plaque) {
-        room.group.remove(room.plaque);
-        clean(room.plaque);
+        room.group.remove(room.plaque.object);
+        clean(room.plaque.object);
         room.plaque = undefined;
       }
       if (room.group.visible) setLayout(index);
@@ -811,7 +709,7 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
   }
 
   function updateFocusedLink() {
-    const plaque = rooms[Math.round(progress)].plaque;
+    const plaque = rooms[Math.round(progress)].plaque?.object;
     plaque?.traverse((object) => {
       if (typeof object.userData.url !== 'string') return;
       const material = (object as THREE.Mesh).material;
@@ -821,6 +719,31 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
         material.emissiveIntensity = focused ? .88 : 0;
         const scale = focused ? 1.06 : 1;
         object.parent?.scale.set(scale, scale, 1);
+      }
+    });
+  }
+
+  function getInspection() {
+    const index = Math.round(progress);
+    if (Math.abs(index - progress) > .0001) return null;
+    const stop = rooms[index].stop;
+    const steps = stop.steps ?? [];
+    if (!steps.length) return null;
+    const selected = inspectionStage(inspection, steps.length);
+    return {
+      id: stop.id, progress: inspection, step: selected === null ? null : selected + 1,
+      total: steps.length, title: selected === null ? stop.title : steps[selected].title,
+    };
+  }
+
+  function updateDemonstrations(current: number, traveling: boolean) {
+    rooms.forEach((room, index) => {
+      if (!room.group?.visible) return;
+      const value = index < current || (traveling && index === current) ? 1 : index === current ? inspection : 0;
+      room.plaque?.setStage(inspectionStage(value, room.stop.steps?.length ?? 0));
+      if (room.demo && value !== room.demoProgress) {
+        room.demo.setProgress(value);
+        room.demoProgress = value;
       }
     });
   }
@@ -902,10 +825,18 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     const fraction = progress - origin;
     const traveling = next !== origin && fraction > 0;
     const passage = getPassage();
+    updateDemonstrations(origin, traveling);
     restPose(origin, restFrom, lookFrom);
     camera.position.copy(restFrom);
     aim.copy(lookFrom);
     if (traveling) flight(origin, fraction);
+    else if (rooms[origin].demo && !lowMotion && inspection > 0 && inspection < 1) {
+      // Return to the exact travel pose before the gate approach starts.
+      const dolly = Math.sin(Math.PI * inspection) ** 2;
+      camera.position.z -= dolly * (portrait ? .47 : .72);
+      camera.position.y += dolly * .16;
+      aim.x += dolly * (portrait ? 0 : .13);
+    }
     camera.lookAt(aim);
     gatewayLight.intensity = 0;
     if (traveling) {
@@ -933,10 +864,19 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     haze.color.copy(normalHaze).lerp(coolHaze, cool * .67);
     const chamberSightline = THREE.MathUtils.smoothstep(fraction, approachEnd, crossingStart)
       * (1 - THREE.MathUtils.smoothstep(fraction, crossingEnd, 1));
-    haze.density = .030 - chamberSightline * .012;
+    const projectFocus = Math.max(
+      rooms[origin].machine ? 1 - THREE.MathUtils.smoothstep(fraction, 0, .23) : 0,
+      rooms[next].machine ? THREE.MathUtils.smoothstep(fraction, .76, 1) : 0,
+    );
+    haze.density = THREE.MathUtils.lerp(.030 - chamberSightline * .012, portrait ? .015 : .016, projectFocus);
     const from = rooms[origin].center;
     const to = rooms[next].center;
-    bounce.position.set(THREE.MathUtils.lerp(from.x, to.x, tint) + 3.2, .52, THREE.MathUtils.lerp(from.z, to.z, tint) + 5.28);
+    bounce.position.set(
+      THREE.MathUtils.lerp(from.x, to.x, tint) + 3.2 - projectFocus * 1.10,
+      .52 + projectFocus * (portrait ? 1.12 : .48),
+      THREE.MathUtils.lerp(from.z, to.z, tint) + 5.28 - projectFocus * 1.28,
+    );
+    bounce.intensity = 150 + 30 * projectFocus;
     bounce.color.copy(colors[origin % colors.length]).lerp(colors[next % colors.length], tint * .83).lerp(blueBounce, cool * .72);
     for (const { object, axis, speed, start } of movers) object.rotation[axis] = start + speed * (lowMotion ? 0 : time + progress * 2.25);
     updateFocusedLink();
@@ -956,13 +896,14 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     render();
   }
 
-  function setProgress(value: number) {
+  function setProgress(value: number, detail = 0) {
     progress = THREE.MathUtils.clamp(lowMotion ? Math.round(value) : value, 0, rooms.length - 1);
+    inspection = THREE.MathUtils.clamp(detail, 0, 1);
   }
 
   function setReduced(value: boolean) {
     lowMotion = value;
-    if (value) progress = Math.round(progress);
+    if (value) setProgress(progress, inspection);
   }
 
   function advanceTime(ms: number) {
@@ -973,7 +914,7 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
   function linkAt(clientX: number, clientY: number): string | undefined {
     const active = Math.round(progress);
     if (Math.abs(active - progress) > .16) return;
-    const plaque = rooms[active].plaque;
+    const plaque = rooms[active].plaque?.object;
     if (!plaque) return;
     const bounds = canvas.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
@@ -1001,5 +942,5 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
 
   window.addEventListener('resize', resize);
   resize();
-  return { setProgress, setReduced, advanceTime, render, linkAt, setFocusedLink, getPassage, dispose };
+  return { setProgress, setReduced, advanceTime, render, linkAt, setFocusedLink, getPassage, getInspection, dispose };
 }

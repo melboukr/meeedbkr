@@ -99,7 +99,7 @@ export function validateContent(content) {
 
   const labels = textFields(site.labels, 'labels', [
     'profileNavigation', 'skipContent', 'mainNavigation', 'projects', 'timeline', 'personal',
-    'allExperience', 'contributions', 'related', 'otherRoles', 'return', 'publicProfiles', 'roleDetails',
+    'allExperience', 'contributions', 'related', 'otherRoles', 'return', 'publicProfiles',
   ]);
   const categories = textFields(labels.categories, 'labels.categories', ['work', 'personal']);
   textFields(labels.theme, 'labels.theme', ['label', 'toggle']);
@@ -119,6 +119,11 @@ export function validateContent(content) {
     string(categories[project.category], `labels.categories.${project.category}`);
     if (project.scene !== undefined) string(project.scene, `${path}.scene`);
     list(project.stack, `${path}.stack`).forEach((tool, i) => string(tool, `${path}.stack[${i}]`));
+    if (project.steps !== undefined) {
+      const steps = list(project.steps, `${path}.steps`);
+      if (steps.length === 0) invalid(`${path}.steps`, 'Add a demonstration stage or omit steps.');
+      steps.forEach((step, i) => textFields(step, `${path}.steps[${i}]`, ['title', 'caption']));
+    }
     if (project.exhibit !== undefined) validateExhibit(project.exhibit, `${path}.exhibit`);
     if (project.links !== undefined) {
       list(project.links, `${path}.links`).forEach((value, i) => {

@@ -8,25 +8,53 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let world: World | undefined;
 let offsets: number[] = [];
 let position = 0;
+let inspection = 0;
+const overviewDistance = 16;
+const stepDistance = 54;
+const resultDistance = 16;
+
+function chapterSpan(index: number) {
+  const stepCount = stops[index].steps?.length ?? 0;
+  const demo = stepCount ? overviewDistance + stepDistance * stepCount + resultDistance : 0;
+  const passage = motion.matches ? 100 : 155;
+  return { demo, passage, total: demo + passage };
+}
+
 let frame = 0;
 let lastTime = 0;
 let scrollDirty = true;
 
 function measure() {
+  sections.forEach((section, index) => {
+    const { total } = chapterSpan(index);
+    section.style.setProperty('--span', String(total));
+  });
   offsets = sections.map(section => section.getBoundingClientRect().top + scrollY);
   scrollDirty = true;
 }
 
-function scrollPosition() {
-  const next = offsets.findIndex(offset => offset > scrollY + 1);
-  if (next < 0) return stops.length - 1;
-  if (next === 0) return 0;
-  const index = next - 1;
-  const fraction = Math.max(0, Math.min(1, (scrollY - offsets[index]) / (offsets[index + 1] - offsets[index])));
-  // Give each inscription a reading distance before the camera leaves its chamber.
-  const travel = Math.max(0, Math.min(1, (fraction - .12) / .84));
-  const progress = index + travel;
-  return motion.matches ? Math.round(progress) : progress;
+function readScroll() {
+  const upcoming = offsets.findIndex(offset => offset > scrollY + 1);
+  if (upcoming <= 0) {
+    position = upcoming < 0 ? stops.length - 1 : 0;
+    inspection = 0;
+    return;
+  }
+  const index = upcoming - 1;
+  const clamp = (value: number) => Math.max(0, Math.min(1, value));
+  const span = chapterSpan(index);
+  const local = span.total * clamp((scrollY - offsets[index]) / (offsets[upcoming] - offsets[index]));
+  const fraction = clamp((local - span.demo) / span.passage);
+  const travel = clamp((fraction - .12) / .84);
+  position = index + (motion.matches ? Math.round(travel) : travel);
+
+  const count = stops[index].steps?.length ?? 0;
+  inspection = count && position === index ? clamp((local - overviewDistance) / (stepDistance * count)) : 0;
+  if (motion.matches && inspection > 0 && inspection < 1) {
+    // Still frames show each operation after it completes, without sweeping through it.
+    const step = Math.floor(inspection * count);
+    inspection = step === count - 1 ? 1 : (step + .995) / count;
+  }
 }
 
 function draw(now: number) {
@@ -34,8 +62,8 @@ function draw(now: number) {
   if (!world || document.hidden) return;
   const moved = scrollDirty;
   if (moved) {
-    position = scrollPosition();
-    world.setProgress(position);
+    readScroll();
+    world.setProgress(position, inspection);
     scrollDirty = false;
   }
   if (motion.matches) world.render();
@@ -69,7 +97,8 @@ function showArchive() {
   const previous = world;
   world = undefined;
   previous?.dispose();
-  (hashTarget() || current)?.scrollIntoView();
+  const destination = previous ? current : hashTarget() || current;
+  destination?.scrollIntoView();
 }
 
 window.addEventListener('scroll', refresh, { passive: true });
@@ -81,6 +110,7 @@ document.addEventListener('visibilitychange', () => {
 });
 motion.addEventListener('change', () => {
   world?.setReduced(motion.matches);
+  measure();
   lastTime = 0;
   refresh();
 });
@@ -126,13 +156,14 @@ const debug = window as Window & {
 debug.render_game_to_text = () => JSON.stringify({
   mode: world ? 'capsule' : 'archive', station: stops[Math.round(position)].id,
   passage: world?.getPassage() ?? null,
+  demonstration: world?.getInspection() ?? null,
   position: Number(position.toFixed(3)), totalStops: stops.length, reducedMotion: motion.matches,
   coordinates: 'The camera follows the archive passage toward negative Z. Positive Y is up.',
 });
 debug.advanceTime = ms => {
   if (!world) return;
-  position = scrollPosition();
-  world.setProgress(position);
+  readScroll();
+  world.setProgress(position, inspection);
   world.advanceTime(motion.matches ? 0 : Math.max(0, ms));
 };
 

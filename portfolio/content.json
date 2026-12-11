@@ -30,7 +30,7 @@
         "emphasis": "to listen."
       },
       "description": "At Oracle, I work with data scientists to build agents that explain what satellites see in a field. When an answer looks wrong, I trace it back to the measurement and the tool call.",
-      "caption": "Scroll to open the archive and move through my work."
+      "caption": "Scroll inside each chamber to run its demonstration. Keep scrolling to open the next one."
     },
     "end": {
       "scene": "exitBeacon",
@@ -40,7 +40,7 @@
         ],
         "emphasis": "elsewhere."
       },
-      "caption": "Explore my code, work history, and professional profile."
+      "caption": "Revisit the career chambers or follow my public work."
     }
   },
   "projects": [
@@ -82,7 +82,21 @@
           }
         ]
       },
-      "caption": "The tools share one interface. The application can ask for the exact brief saved on a given date."
+      "caption": "I built a Python MCP server with 17 tools. Follow a request from field evidence to a brief saved for a specific date.",
+      "steps": [
+        {
+          "title": "Query the field",
+          "caption": "The first 12 lights are crop-risk and satellite tools. I wrapped the data team’s queries so the agent could call them through MCP."
+        },
+        {
+          "title": "Look up agronomy guidance",
+          "caption": "One lookup tool retrieves agronomy guidance through the same MCP interface."
+        },
+        {
+          "title": "Save the dated brief",
+          "caption": "Four tools store or retrieve insights and artifacts. I built a persistence API that validates and atomically replaces the dated snapshot."
+        }
+      ]
     },
     {
       "id": "evidence",
@@ -103,7 +117,21 @@
         "Docker",
         "Helm"
       ],
-      "caption": "A separate evaluator checks each insight against its evidence."
+      "caption": "A separate evaluator checks each insight against its evidence.",
+      "steps": [
+        {
+          "title": "Read the measurements",
+          "caption": "My agent starts with satellite and weather measurements. Their values stay fixed as the agent reasons about them."
+        },
+        {
+          "title": "Check the candidate",
+          "caption": "The agent classifies the candidate risk and retrieves the relevant knowledge to check it against the field evidence."
+        },
+        {
+          "title": "Accept or hold",
+          "caption": "A separate evaluator checks each candidate against its evidence. The supported candidate becomes an insight. The other is held back."
+        }
+      ]
     },
     {
       "id": "retrieval",
@@ -124,7 +152,21 @@
         "Oracle Database",
         "OpenSearch"
       ],
-      "caption": "This archive combines keyword search with vector retrieval."
+      "caption": "This archive combines keyword search with vector retrieval.",
+      "steps": [
+        {
+          "title": "Match the exact term",
+          "caption": "In the enterprise assistant prototype, keyword search finds passages that contain the engineering term."
+        },
+        {
+          "title": "Find related passages",
+          "caption": "Vector search finds passages with similar meaning even when their wording differs."
+        },
+        {
+          "title": "Rerank the candidates",
+          "caption": "The team’s retrieval stack reranks both sets. I connected the specialist prototype to Oracle APEX through a Python REST backend."
+        }
+      ]
     },
     {
       "id": "marketplace",
@@ -162,7 +204,21 @@
           }
         ]
       },
-      "caption": "Follow an order from the risk ranking back to the evidence behind it."
+      "caption": "Follow an order from the risk ranking back to the evidence behind it.",
+      "steps": [
+        {
+          "title": "Assemble the order history",
+          "caption": "I built an Airflow pipeline over public Olist orders. A documented local run processed 99,441 orders."
+        },
+        {
+          "title": "Rank the daily review queue",
+          "caption": "I compared CatBoost with a deadline rule on a frozen test set. The bars show precision among the 50 orders flagged each day."
+        },
+        {
+          "title": "Publish one snapshot",
+          "caption": "I commit rankings, forecasts, and metrics together in PostgreSQL. The dashboard and chat read the same result."
+        }
+      ]
     },
     {
       "id": "agents",
@@ -181,7 +237,21 @@
         "SQLite FTS5",
         "Ollama HTTP adapter"
       ],
-      "caption": "A fake model makes it possible to test all five agent workflows offline."
+      "caption": "A fake model makes it possible to test all five agent workflows offline.",
+      "steps": [
+        {
+          "title": "Separate the tools from the model",
+          "caption": "I built five Python agent examples with an injectable model interface. Tools and workflow state can be exercised independently."
+        },
+        {
+          "title": "Insert the test model",
+          "caption": "A deterministic fake supplies the model responses. Offline tests can run without calling a live model."
+        },
+        {
+          "title": "Replay the workflow",
+          "caption": "The same test inputs follow the same tool and state transitions. I can reproduce a failure and check its fix."
+        }
+      ]
     },
     {
       "id": "taxi",
@@ -201,7 +271,21 @@
         "Parquet",
         "Oracle Database"
       ],
-      "caption": "Replaying January preserved both the row count and the original load timestamp."
+      "caption": "Replaying January preserved both the row count and the original load timestamp.",
+      "steps": [
+        {
+          "title": "Check the incoming trips",
+          "caption": "My Airflow pipeline checksums each file, validates and deduplicates trips, and writes immutable Parquet stages."
+        },
+        {
+          "title": "Commit the batch",
+          "caption": "The warehouse writes the facts and the batch ledger together. A failed load can roll back cleanly."
+        },
+        {
+          "title": "Replay January",
+          "caption": "On replay, the committed row count and load timestamp stayed fixed. Two months reconciled to 5,771,745 fact rows."
+        }
+      ]
     }
   ],
   "experience": {
@@ -319,7 +403,6 @@
     "related": "Related case studies",
     "otherRoles": "Other roles",
     "return": "Return to the journey",
-    "publicProfiles": "Public profiles",
-    "roleDetails": "Read role details"
+    "publicProfiles": "Public profiles"
   }
 }
