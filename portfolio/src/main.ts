@@ -144,7 +144,15 @@ canvas.addEventListener('pointermove', event => {
 });
 
 window.addEventListener('keydown', event => {
-  if (!world || event.key.toLowerCase() !== 'f' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!world || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+  if (event.key === 'PageDown' || event.key === 'PageUp') {
+    event.preventDefault();
+    const direction = event.key === 'PageDown' ? 1 : -1;
+    // One press advances one demonstration stage, even if the canvas has focus.
+    window.scrollBy({ top: direction * innerHeight * stepDistance / 100, behavior: 'instant' });
+    return;
+  }
+  if (event.key.toLowerCase() !== 'f' || event.repeat) return;
   if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
   else void document.documentElement.requestFullscreen?.().catch(() => {});
 });
