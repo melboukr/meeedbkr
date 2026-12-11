@@ -28,6 +28,8 @@ jobs:
         working-directory: portfolio
       - run: npm run build
         working-directory: portfolio
+        env:
+          PAGES_REDIRECT_ONLY: ${{ github.repository == 'melboukr/meeedbkr' }}
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:

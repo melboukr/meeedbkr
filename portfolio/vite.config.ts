@@ -5,7 +5,7 @@ import { defineConfig, normalizePath, type Plugin } from 'vite';
 import { renderExperience, renderHome } from './site/render.mjs';
 import { validateContent } from './site/validate.mjs';
 
-const base = '/meeedbkr/';
+const base = '/';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const contentFile = resolve(root, 'content.json');
 
@@ -20,7 +20,7 @@ function readContent() {
   return validateContent(content);
 }
 
-function renderLegacyRedirect(content: ReturnType<typeof readContent>) {
+function renderLegacyRedirect(content: ReturnType<typeof readContent>, target = '../') {
   const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
   return `<!doctype html>
@@ -28,12 +28,12 @@ function renderLegacyRedirect(content: ReturnType<typeof readContent>) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="canonical" href="${escapeHtml(content.profile.siteUrl)}">
-  <meta http-equiv="refresh" content="0; url=../">
+  <link rel="canonical" href="${escapeHtml(new URL(target, content.profile.siteUrl).href)}">
+  <meta http-equiv="refresh" content="0; url=${escapeHtml(target)}">
   <title>${escapeHtml(content.profile.name)} · ${escapeHtml(content.journey.title)}</title>
-  <script>location.replace('../' + location.search + location.hash)</script>
+  <script>location.replace(${JSON.stringify(target).replaceAll('<', '\\u003c')} + location.search + location.hash)</script>
 </head>
-<body><p><a href="../">${escapeHtml(content.labels.return)}</a></p></body>
+<body><p><a href="${escapeHtml(target)}">${escapeHtml(content.labels.return)}</a></p></body>
 </html>
 `;
 }
@@ -51,6 +51,12 @@ function portfolioPages(): Plugin {
       buildContent.set('experience/index.html', renderExperience(content));
       for (const role of content.experience.roles) {
         buildContent.set(`experience/${role.id}/index.html`, renderExperience(content, role.id));
+      }
+      if (process.env.PAGES_REDIRECT_ONLY === 'true') {
+        for (const file of buildContent.keys()) {
+          const path = file === 'portfolio/index.html' ? '' : file.replace(/index\.html$/, '');
+          buildContent.set(file, renderLegacyRedirect(content, new URL(path, content.profile.siteUrl).href));
+        }
       }
       return {
         build: {
