@@ -1,0 +1,335 @@
+{
+  "profile": {
+    "name": "Mohammed El-Boukri",
+    "currentRole": "ic2",
+    "location": "Casablanca, Morocco",
+    "siteUrl": "https://melboukr.github.io/meeedbkr/",
+    "links": [
+      {
+        "label": "GitHub",
+        "description": "Code and experiments",
+        "url": "https://github.com/melboukr"
+      },
+      {
+        "label": "LinkedIn",
+        "description": "Connect with me",
+        "url": "https://www.linkedin.com/in/melboukr/"
+      }
+    ]
+  },
+  "journey": {
+    "title": "Agentic AI Expedition",
+    "description": "Explore Mohammed El-Boukri’s engineering work on agentic AI, MCP, retrieval, and data engineering.",
+    "start": {
+      "station": "Introduction",
+      "scene": "signal",
+      "guidance": "I’m Relay. Follow the copper signal to see how each system was built.",
+      "heading": {
+        "lines": [
+          "I teach the",
+          "machine"
+        ],
+        "emphasis": "to listen."
+      },
+      "description": "At Oracle, I work with data scientists to build agents that explain what satellites see in a field. When an answer looks wrong, I trace it back to the measurement and the tool call."
+    },
+    "end": {
+      "station": "Departure",
+      "scene": "exitBeacon",
+      "guidance": "That’s the last stop. You’ll find Mohammed’s work and profiles below.",
+      "heading": {
+        "lines": [
+          "Find me"
+        ],
+        "emphasis": "elsewhere."
+      }
+    },
+    "relay": {
+      "name": "Relay",
+      "label": "Relay, expedition guide",
+      "initialMessage": "Follow the copper signal."
+    }
+  },
+  "projects": [
+    {
+      "id": "mcp",
+      "title": "MCP server and persistence",
+      "category": "work",
+      "context": "Oracle · 2026",
+      "scene": "mcp",
+      "station": "Tool Foundry",
+      "guidance": "The tools share one interface. The application can ask for the exact brief saved on a given date.",
+      "description": "How do I retrieve the exact brief an agent published on Tuesday, even after the data changes?",
+      "problem": "Agents needed a consistent way to query evidence. The application also needed to retrieve exactly what a brief contained on a given date.",
+      "contribution": "I built the Python MCP server, wrapped query templates from the data team, and shared an Oracle Database connection pool across requests. I deployed the server to development OKE. I also built the separate FastAPI persistence service and added structured logs and OpenTelemetry instrumentation. The OKE logging DaemonSet forwards application logs to OCI Logging.",
+      "decision": "I gave MCP clients one tool contract across two storage paths. The persistence API validates a brief before replacing its dated snapshot in a single transaction. It also retains the submitted JSON.",
+      "verified": "The development acceptance run passed 23 sequential MCP calls and 23 consistency checks. The separate persistence service was merged.",
+      "stack": [
+        "Python",
+        "MCP",
+        "FastAPI",
+        "Pydantic",
+        "Oracle Database",
+        "OKE",
+        "OpenTelemetry"
+      ],
+      "exhibit": {
+        "type": "tools",
+        "caption": "typed MCP tools",
+        "groups": [
+          {
+            "count": 12,
+            "label": "Crop risk & satellite"
+          },
+          {
+            "count": 1,
+            "label": "Agronomy lookup"
+          },
+          {
+            "count": 4,
+            "label": "Insight & artifact storage"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence",
+      "title": "Evidence-grounded AI agent",
+      "category": "work",
+      "context": "Oracle · 2026",
+      "scene": "evidence",
+      "station": "Evidence Array",
+      "guidance": "A separate evaluator checks each insight against its evidence.",
+      "description": "A satellite flags an unusual field. Is there enough evidence to say why?",
+      "problem": "Analysts needed a concise explanation of an observed risk, backed by measurements and clear about uncertainty.",
+      "contribution": "I built the reasoning agent with candidate classification, targeted knowledge retrieval, structured outputs, and recovery for malformed responses.",
+      "decision": "I kept source measurements deterministic and used a separate evaluator to accept or reject each generated insight.",
+      "verified": "Development checks covered reasoning and output handling. I used Langfuse to inspect tool calls and evaluation results, with redacted trace exports.",
+      "stack": [
+        "Python",
+        "Pydantic",
+        "knowledge retrieval",
+        "Langfuse",
+        "Docker",
+        "Helm"
+      ]
+    },
+    {
+      "id": "retrieval",
+      "title": "Enterprise retrieval assistant",
+      "category": "work",
+      "context": "Oracle · 2025",
+      "scene": "archive",
+      "station": "Retrieval Archive",
+      "guidance": "This archive combines keyword search with vector retrieval.",
+      "description": "An engineer asks one question. The answer might be in a paragraph, a table, or a code sample.",
+      "problem": "Engineering questions could depend on prose, a table, a code example, or a record. Each called for a different retrieval approach.",
+      "contribution": "I built a specialist retrieval prototype, connected Oracle APEX to the Python REST backend, and refactored database and embedder initialization.",
+      "decision": "The retrieval stack combines keyword and vector search, then reranks the candidates. Keyword search preserves exact technical terms, while vector search finds differently worded passages.",
+      "verified": "The prototype, REST integration, and environment-specific initialization were implemented. Ingestion and the wider retrieval stack were team work.",
+      "stack": [
+        "Python",
+        "Wayflow",
+        "Quart",
+        "Oracle APEX",
+        "Oracle Database",
+        "OpenSearch"
+      ]
+    },
+    {
+      "id": "marketplace",
+      "title": "Marketplace Operations Copilot",
+      "category": "personal",
+      "context": "Public data",
+      "scene": "marketplace",
+      "station": "Dispatch Grid",
+      "guidance": "Follow an order from the risk ranking back to the evidence behind it.",
+      "description": "An analyst has time to check 50 orders today. Which ones should go to the front of the queue?",
+      "problem": "An operations analyst needs to prioritize late orders and trace a forecast or answer back to the underlying data.",
+      "contribution": "I built a local Airflow pipeline for public Olist records, stored intermediate datasets in Parquet, trained and evaluated the model, and exposed the results through a FastAPI backend and a React dashboard.",
+      "decision": "I publish rankings, forecasts, metrics, and narration in one PostgreSQL transaction so the dashboard and chat refer to the same snapshot.",
+      "verified": "A documented local run processed 99,441 orders. I evaluated the ranking on a frozen test set, using the deadline rule as the baseline.",
+      "stack": [
+        "Airflow",
+        "Parquet",
+        "CatBoost",
+        "MLflow",
+        "PostgreSQL",
+        "FastAPI",
+        "React"
+      ],
+      "exhibit": {
+        "type": "ranking",
+        "caption": "Precision among the 50 orders flagged each day",
+        "rows": [
+          {
+            "label": "CatBoost",
+            "value": 54.6,
+            "accessibleLabel": "CatBoost precision, percent"
+          },
+          {
+            "label": "Deadline rule",
+            "value": 47.6,
+            "accessibleLabel": "Deadline rule precision, percent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agents",
+      "title": "Agentic Python Projects",
+      "category": "personal",
+      "context": "Reference implementations",
+      "scene": "orchestrator",
+      "station": "Agent Workshop",
+      "guidance": "A fake model makes it possible to test all five agent workflows offline.",
+      "description": "How can I tell whether the workflow broke or the model gave a different answer?",
+      "problem": "Agent behavior is hard to debug when workflow state and model calls are tightly coupled.",
+      "contribution": "I built a file assistant, a RAG example, a plan-and-execute workflow, a research workflow, and a writer-reviewer pair. The RAG example indexes Markdown with SQLite FTS5.",
+      "decision": "I injected a model interface so a deterministic fake can exercise tools, state transitions, and errors without a live model.",
+      "verified": "The reference implementations have command-line entry points and offline tests. Live Ollama runs remain unverified.",
+      "stack": [
+        "Python",
+        "Pydantic",
+        "SQLite FTS5",
+        "Ollama HTTP adapter"
+      ]
+    },
+    {
+      "id": "taxi",
+      "title": "NYC Taxi Data Engineering Lab",
+      "category": "personal",
+      "context": "Public data",
+      "scene": "taxi",
+      "station": "Data Line",
+      "guidance": "Replaying January preserved both the row count and the original load timestamp.",
+      "description": "January is already in the warehouse. What happens if I run it again?",
+      "problem": "A monthly load needs to recover from failures and rerun without duplicating facts.",
+      "contribution": "I built an Airflow pipeline that checksums input files, validates and deduplicates trips, writes Parquet stages, and loads warehouse facts and marts.",
+      "decision": "I kept intermediate files immutable and committed the warehouse records with a batch ledger. A retry can reuse validated files, and a failed load can roll back without leaving partial warehouse data.",
+      "verified": "Local runs reconciled 5,771,745 fact rows across two months. Replaying January preserved the committed count and load timestamp.",
+      "stack": [
+        "Airflow",
+        "DuckDB",
+        "Polars",
+        "Parquet",
+        "Oracle Database"
+      ]
+    }
+  ],
+  "experience": {
+    "title": "Experience",
+    "heading": "Experience.",
+    "description": "Mohammed El-Boukri’s engineering experience at Oracle.",
+    "lead": "I started at Oracle building configurable APEX applications. Today I work with data scientists on agents that interpret evidence, and I build the tools that let other applications use their answers.",
+    "personalLead": "I use public data and small agent implementations to explore ideas outside my work at Oracle.",
+    "relatedLead": "Project context, design decisions, and verified outcomes.",
+    "roles": [
+      {
+        "id": "ic2",
+        "tag": "IC2",
+        "title": "Software Engineer II",
+        "dates": "Oct 2026 – Present",
+        "summary": "MCP, persistence, and observability",
+        "lead": "I build the services that give AI agents tools to query data and a place to save their results.",
+        "contributions": [
+          {
+            "title": "Typed tools for agents",
+            "text": "I built a Python MCP server with 17 typed tools across three categories. Twelve query crop risk and satellite evidence, one retrieves agronomy guidance, and four store or retrieve insights and artifacts. I added a shared Oracle Database connection pool and deployed the server to a development Oracle Kubernetes Engine environment."
+          },
+          {
+            "title": "Persistence and telemetry",
+            "text": "I built a separate FastAPI service for persisting agent outputs. I added structured logs and OpenTelemetry instrumentation so requests could be investigated across services. The OKE logging DaemonSet forwards application logs to OCI Logging."
+          },
+          {
+            "title": "Service boundaries",
+            "text": "The MCP server exposes typed operations for agent clients. Keeping the persistence layer behind its own API gives other clients a way to store and retrieve insights independently of the agent interface."
+          }
+        ],
+        "relatedProjects": [
+          "mcp"
+        ],
+        "employer": "Oracle"
+      },
+      {
+        "id": "ic1",
+        "tag": "IC1",
+        "title": "Software Engineer I",
+        "dates": "Jul 2024 – Oct 2026",
+        "summary": "Agent evaluation and enterprise retrieval",
+        "lead": "I worked with data scientists to turn evidence into traceable insights and built retrieval workflows for enterprise applications.",
+        "contributions": [
+          {
+            "title": "AI insights and evaluation",
+            "text": "I built a reasoning agent that combined satellite and weather evidence with targeted knowledge retrieval. I implemented candidate classification, structured outputs, an evaluation step to accept or reject insights, and recovery for malformed responses. I used Langfuse to trace tool calls and evaluation results, with redacted trace exports."
+          },
+          {
+            "title": "Multi-agent retrieval",
+            "text": "I built a specialist retrieval prototype for questions that could depend on text, tables, code, or records. I connected Oracle APEX conversation flows to the Python REST backend and refactored database and embedder initialization. The broader ingestion and retrieval stack was a team effort."
+          },
+          {
+            "title": "Prototyping and deployment",
+            "text": "I worked on deploying and streamlining the AI Insights pipeline. I also built a natural-language weather query proof of concept that connected an agent and MCP temperature tool to a FastAPI service backed by a weather data cube. The demo focused on one district and one variable."
+          }
+        ],
+        "relatedProjects": [
+          "evidence",
+          "retrieval"
+        ],
+        "employer": "Oracle"
+      },
+      {
+        "id": "internship",
+        "tag": "Internship",
+        "title": "Software Engineering Intern",
+        "dates": "Jan 2024 – Jul 2024",
+        "summary": "Application configuration and localization",
+        "lead": "I worked on configurable application development and explored how to localize structured files.",
+        "contributions": [
+          {
+            "title": "Configurable application",
+            "text": "I built an Oracle APEX application with configurable behavior."
+          },
+          {
+            "title": "Localization prototype",
+            "text": "I prototyped localization for structured files. The prototype explored applying translation to file content while retaining its structured format."
+          }
+        ],
+        "relatedProjects": [],
+        "employer": "Oracle"
+      }
+    ]
+  },
+  "labels": {
+    "skipProjects": "Skip to project stories",
+    "skipLinks": "Skip to profile links",
+    "scrollCue": "Follow the signal",
+    "profileNavigation": "Portfolio and profile links",
+    "experienceDescription": "My engineering experience",
+    "skipContent": "Skip to content",
+    "mainNavigation": "Main navigation",
+    "projects": "Projects",
+    "theme": {
+      "label": "Light theme",
+      "toggle": "Toggle theme"
+    },
+    "caseStudy": {
+      "problem": "Problem",
+      "contribution": "My contribution",
+      "decision": "Design decision",
+      "verified": "Verified"
+    },
+    "categories": {
+      "work": "Work",
+      "personal": "Personal"
+    },
+    "timeline": "Career timeline",
+    "personal": "Personal projects",
+    "allExperience": "All experience",
+    "contributions": "What I built",
+    "related": "Related case studies",
+    "otherRoles": "Other roles",
+    "return": "Return to the journey",
+    "publicProfiles": "Public profiles"
+  }
+}

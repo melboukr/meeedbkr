@@ -3,6 +3,32 @@ import { createCompanion } from './companion';
 import { createRelayView } from './relay-view';
 
 type Theme = 'dark' | 'light';
+type DecisionEffect = (progress: number) => void;
+
+interface ExhibitConfig {
+  type?: string;
+  scene?: string;
+  accent?: string;
+  groups?: readonly { count: number }[];
+  rows?: readonly { value: number }[];
+}
+
+interface JourneyProject {
+  id: string;
+  category: string | { type: string };
+  scene?: string;
+  exhibit?: ExhibitConfig;
+}
+
+interface Stop {
+  id: string;
+  create: (parent: THREE.Group, accent?: THREE.MeshBasicMaterial, exhibit?: ExhibitConfig) => DecisionEffect | void;
+  viewpoint: number;
+  height: number;
+  lateral: number;
+  category: string;
+  exhibit?: ExhibitConfig;
+}
 
 const spacing = 30;
 const floor = -2.85;
@@ -25,7 +51,7 @@ function vector(x: number, y: number, z: number) {
   return new THREE.Vector3(x, y, z);
 }
 
-export function createJourney(canvas: HTMLCanvasElement) {
+export function createJourney(canvas: HTMLCanvasElement, projects: readonly JourneyProject[]) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -347,7 +373,21 @@ export function createJourney(canvas: HTMLCanvasElement) {
     }
   }
 
-  function mcp(parent: THREE.Group) {
+  function trace(parent: THREE.Group, controls: THREE.Vector3[], accent: THREE.Material, radius = 0.10) {
+    const curve = new THREE.CatmullRomCurve3(controls);
+    tube(parent, controls, 0.025, materials.copper);
+    const pulse = globe(parent, 0, 0, 0, radius, accent);
+    const point = new THREE.Vector3();
+    return (amount: number) => {
+      pulse.position.copy(curve.getPointAt(THREE.MathUtils.clamp(amount, 0, 1), point));
+    };
+  }
+
+  function stagger(amount: number, start: number, complete = 1) {
+    return THREE.MathUtils.smoothstep(amount, start, complete);
+  }
+
+  function mcp(parent: THREE.Group, accent = materials.blue, exhibit?: ExhibitConfig): DecisionEffect {
     base(parent, 9.2, 6.4);
     const hub = new THREE.Group();
     hub.position.set(0, 0.6, 0.8);
@@ -386,9 +426,40 @@ export function createJourney(canvas: HTMLCanvasElement) {
       box(parent, side * 3.88, 3.12, -1.18, 0.30, 0.09, 0.39, materials.copper);
     }
     box(hub, 0, 3.04, 0.49, 0.58, 0.044, 0.028, materials.beam);
+
+    const toolGroups = exhibit?.groups ?? [];
+    toolGroups.forEach(({ count }, index) => {
+      const x = (index - (toolGroups.length - 1) / 2) * 0.96;
+      const rows = Math.ceil(count / 4);
+      box(parent, x, 2.67, 1.20, 0.82, 0.28 + rows * 0.17, 0.21, materials.darkMetal);
+      for (let tool = 0; tool < count; tool++) {
+        const column = tool % 4;
+        const line = Math.floor(tool / 4);
+        const width = Math.min(4, count - line * 4);
+        box(parent, x + (column - (width - 1) / 2) * 0.17, 2.68 + (line - (rows - 1) / 2) * 0.17, 1.32, 0.094, 0.061, 0.058, index % 2 ? accent : materials.beam);
+      }
+    });
+
+    // One interface supplies both a dated snapshot and its original submission.
+    const outputs = [-1, 1].map((side) => {
+      const x = side * 1.71;
+      const accentMaterial = side === -1 ? accent : materials.beam;
+      const move = trace(parent, [
+        vector(0, 0.14, 1.47), vector(side * 0.47, -0.19, 2.19),
+        vector(x, -0.68, 2.42), vector(x, -1.38, 2.51),
+      ], accentMaterial, 0.12);
+      box(parent, x, -1.58, 2.41, 1.19, 0.56, 0.79, materials.darkMetal);
+      box(parent, x, -1.40, 2.46, 0.96, 0.09, 0.66, materials.metal);
+      const strip = box(parent, x, -1.52, 2.82, 0.71, 0.031, 0.043, accentMaterial);
+      return { move, strip };
+    });
+    return (amount) => outputs.forEach(({ move, strip }) => {
+      move(stagger(amount, 0.08, 0.80));
+      strip.scale.x = 0.71 * Math.max(0.10, stagger(amount, 0.72, 0.99));
+    });
   }
 
-  function evidence(parent: THREE.Group) {
+  function evidence(parent: THREE.Group, accent = materials.blue): DecisionEffect {
     base(parent, 9.5, 7.5);
     const terrain = new THREE.PlaneGeometry(7.2, 5.2, 26, 19);
     const positions = terrain.getAttribute('position');
@@ -420,9 +491,27 @@ export function createJourney(canvas: HTMLCanvasElement) {
       rod(parent, vector(x * 0.76, 1.16, -0.35), vector(x * 1.7, -1.31, 0.12), 0.015, materials.blue);
       globe(parent, x * 1.7, -0.79 + x * -0.18, 0.1, 0.081, materials.beam);
     }
+    // Both candidates see the same source scan. Only the evaluated one clears the gate.
+    const gate = ring(parent, 0, 0.19, 0.65, 0.72, 0.077, materials.copper);
+    gate.rotation.y = -0.26;
+    const accepted = trace(parent, [
+      vector(-1.41, -0.72, 0.55), vector(-0.64, -0.03, 0.89),
+      vector(0.01, 0.21, 0.84), vector(0.58, 0.52, 1.20), vector(1.38, 0.89, 0.98),
+    ], accent, 0.15);
+    const rejected = trace(parent, [
+      vector(0.00, -0.73, 0.65), vector(0.31, -0.29, 1.10),
+      vector(0.19, -0.16, 1.13), vector(0.65, -0.94, 1.30),
+    ], materials.beam, 0.105);
+    const check = ring(parent, 1.43, 0.91, 0.92, 0.36, 0.038, accent, 5);
+    return (amount) => {
+      accepted(stagger(amount, 0.23, 0.91));
+      rejected(stagger(amount, 0.36, 0.74));
+      check.scale.setScalar(0.22 + 0.78 * stagger(amount, 0.69));
+      gate.rotation.y = -0.43 + 0.33 * stagger(amount, 0.18, 0.61);
+    };
   }
 
-  function archive(parent: THREE.Group) {
+  function archive(parent: THREE.Group, accent = materials.blue): DecisionEffect {
     base(parent, 9.8, 7.4);
     const columns = [-3.37, -1.82, 0, 1.82, 3.37];
     columns.forEach((x, column) => {
@@ -460,9 +549,24 @@ export function createJourney(canvas: HTMLCanvasElement) {
     }
     rod(parent, vector(0, -2.13, 1.12), vector(0, -0.44, 1.58), 0.14, materials.metal);
     tube(parent, [vector(0, -0.48, 1.62), vector(0.54, -1.45, 1.01), vector(0.52, -1.99, -0.28), vector(0.36, -1.57, -1.62)], 0.062, materials.copper);
+    // Keyword and vector paths land together, then the reader reorders the shortlist.
+    const sparse = trace(parent, [vector(-2.98, 2.15, 0.03), vector(-1.64, 1.01, 1.24), vector(0, 0.18, 2.16)], accent, 0.14);
+    const dense = trace(parent, [vector(2.90, 2.02, 0.36), vector(1.64, 0.91, 1.25), vector(0, 0.18, 2.16)], materials.beam, 0.14);
+    const rows = [accent, materials.beam, materials.silver].map((material, index) =>
+      box(parent, 0.01, 0.45 + index * 0.23, 2.0, 0.93 + index * 0.18, 0.087, 0.079, material));
+    const ranks = [2, 0, 1];
+    return (amount) => {
+      sparse(stagger(amount, 0.12, 0.66));
+      dense(stagger(amount, 0.27, 0.66));
+      const ranking = stagger(amount, 0.65, 0.96);
+      rows.forEach((row, index) => {
+        row.position.y = 0.45 + THREE.MathUtils.lerp(index, ranks[index], ranking) * 0.23;
+        row.position.x = 0.01 + Math.sin(Math.PI * ranking) * (index - 1) * 0.44;
+      });
+    };
   }
 
-  function marketplace(parent: THREE.Group) {
+  function marketplace(parent: THREE.Group, accent = materials.blue, exhibit?: ExhibitConfig): DecisionEffect {
     base(parent, 11.2, 8.7);
     const boxes = [[-2.8, -1.1, 3], [-0.7, -1.7, 2], [1.4, -0.9, 3], [3.0, 0.4, 2], [-1.35, 1.60, 1], [0.68, 2.1, 1]];
     boxes.forEach(([x, z, layers], i) => {
@@ -476,7 +580,7 @@ export function createJourney(canvas: HTMLCanvasElement) {
         }
       }
     });
-    const color = [materials.beam, materials.copper, materials.blue];
+    const color = [materials.beam, materials.copper, accent];
     for (let route = 0; route < 3; route++) {
       const x = route - 1;
       const start = vector(-3.40 + x * 0.38, -1.30, 1.86);
@@ -485,9 +589,42 @@ export function createJourney(canvas: HTMLCanvasElement) {
       globe(parent, start.x, start.y, start.z, 0.12, color[route]);
       globe(parent, end.x, end.y, end.z, 0.12, color[route]);
     }
+    const ranking = exhibit?.rows ?? [];
+    const measures = ranking.map(({ value }, index) => {
+      const y = -0.81 + (ranking.length - 1 - index) * 0.23;
+      const length = THREE.MathUtils.clamp(value, 0, 100) / 100 * 1.87;
+      box(parent, -1.74, y, 2.94, 1.98, 0.157, 0.16, materials.darkMetal);
+      const bar = box(parent, -2.67 + length / 2, y, 3.032, length, 0.072, 0.035, index % 2 ? accent : materials.beam);
+      return { bar, length };
+    });
+
+    // The four plates align inside one transaction boundary.
+    const plates = Array.from({ length: 4 }, (_, index) => {
+      const group = new THREE.Group();
+      group.position.set(2.99, 0.29 + index * 0.24, 1.54);
+      parent.add(group);
+      box(group, 0, 0, 0, 1.21, 0.15, 0.80, materials.metal);
+      box(group, 0, 0, 0.42, 0.87, 0.042, 0.055, index % 2 ? accent : materials.beam);
+      return group;
+    });
+    const boundary = box(parent, 2.99, 0.16, 1.54, 1.44, 0.060, 1.02, accent);
+    return (amount) => {
+      const gather = stagger(amount, 0.16, 0.72);
+      const commit = stagger(amount, 0.75, 0.94);
+      measures.forEach(({ bar, length }) => {
+        bar.scale.x = length * (0.28 + 0.72 * commit);
+        bar.position.x = -2.67 + bar.scale.x / 2;
+      });
+      plates.forEach((plate, index) => {
+        plate.position.x = 2.99 + (index % 2 ? 1 : -1) * (0.41 - index * 0.048) * (1 - gather);
+        plate.position.y = 0.29 + index * THREE.MathUtils.lerp(0.34, 0.18, commit);
+        plate.rotation.y = (index - 1.5) * 0.14 * (1 - gather);
+      });
+      boundary.scale.x = 1.44 * (0.14 + 0.86 * commit);
+    };
   }
 
-  function orchestrator(parent: THREE.Group) {
+  function orchestrator(parent: THREE.Group, accent = materials.blue): DecisionEffect {
     base(parent, 9.10, 6.4);
     const center = vector(0, 0.86, 0);
     const processor = mesh(parent, new THREE.DodecahedronGeometry(0.98, 0), materials.copper, center.x, center.y, center.z);
@@ -508,9 +645,22 @@ export function createJourney(canvas: HTMLCanvasElement) {
       ring(parent, point.x, point.y, point.z + 0.04, 0.54, 0.035, index % 2 === 0 ? materials.copper : materials.blue, 5.22).rotation.y = (index - 2) * 0.2;
       rod(parent, vector(point.x, -2.14, point.z + 0.24), vector(point.x, point.y - 0.28, point.z + 0.24), 0.043, materials.metal);
     });
+    // Switch the model cartridge while the external tool connections stay where they are.
+    const testModel = mesh(parent, new THREE.OctahedronGeometry(0.57), accent, -0.82, -0.79, 1.18);
+    spin(testModel, 0.38, 'y');
+    const check = trace(parent, [vector(0, 0.86, 0.83), vector(1.02, 0.53, 1.32), nodes[4]], accent, 0.12);
+    return (amount) => {
+      const swap = stagger(amount, 0.20, 0.65);
+      processor.position.y = center.y + 0.62 * swap;
+      processor.position.z = center.z - 0.67 * swap;
+      processor.scale.setScalar(1 - swap * 0.38);
+      wireframe.scale.setScalar(1);
+      testModel.position.set(-0.82 * (1 - swap), -0.79 + swap * 1.65, 1.18 - swap * 0.82);
+      check(stagger(amount, 0.67, 0.99));
+    };
   }
 
-  function taxi(parent: THREE.Group) {
+  function taxi(parent: THREE.Group, accent = materials.blue): DecisionEffect {
     base(parent, 11.3, 8.50);
     for (let lane = 0; lane < 6; lane++) {
       const x = (lane - 2.5) * 1.24;
@@ -534,6 +684,21 @@ export function createJourney(canvas: HTMLCanvasElement) {
     for (const side of [-1, 1]) {
       rod(parent, vector(side * 4.36, -2.08, -3.87), vector(side * 3.48, 1.97, -3.87), 0.12, materials.metal);
     }
+    // A retry returns to the same input staging area while a good batch reaches the ledger.
+    const retries = trace(parent, [
+      vector(-2.94, -1.29, 3.71), vector(-2.94, -0.73, 0.01), vector(-2.84, -0.12, -2.03),
+    ], materials.beam, 0.15);
+    const commit = trace(parent, [
+      vector(1.66, -1.14, 3.76), vector(1.68, -0.96, 0.09), vector(1.75, 0.12, -2.35), vector(1.22, 2.29, -3.43),
+    ], accent, 0.15);
+    const ledger = box(parent, 1.22, 2.37, -3.40, 0.89, 0.08, 0.12, accent);
+    return (amount) => {
+      const outward = stagger(amount, 0.07, 0.53);
+      const rollback = stagger(amount, 0.54, 0.90);
+      retries(outward * (1 - rollback));
+      commit(stagger(amount, 0.27, 0.85));
+      ledger.scale.x = 0.89 * Math.max(0.14, stagger(amount, 0.81, 0.99));
+    };
   }
 
   function exitBeacon(parent: THREE.Group) {
@@ -606,62 +771,179 @@ export function createJourney(canvas: HTMLCanvasElement) {
     }
   }
 
+  function generic(parent: THREE.Group, accent = materials.blue): DecisionEffect {
+    base(parent, 9.4, 6.4);
+    const nodes = [vector(-2.50, -0.18, 0.54), vector(-0.92, 1.84, 0.13), vector(0.74, 0.57, -0.26), vector(2.45, 1.98, 0.46)];
+    for (const node of nodes) {
+      rod(parent, vector(node.x, floor + 0.67, node.z), node, 0.06, materials.metal);
+      mesh(parent, new THREE.OctahedronGeometry(0.41), materials.copper, node.x, node.y, node.z);
+    }
+    const move = trace(parent, nodes, accent, 0.17);
+    return (amount) => move(stagger(amount, 0.11, 0.93));
+  }
+
+  const genericView = { create: generic, viewpoint: -3.5, height: 3.85, lateral: 0.20 };
+  const scenes = new Map<string, Omit<Stop, 'category' | 'id'>>([
+    ['mcp', { create: mcp, viewpoint: -4.0, height: 3.55, lateral: -0.28 }],
+    ['evidence', { create: evidence, viewpoint: -3.0, height: 5.70, lateral: 0.43 }],
+    ['archive', { create: archive, viewpoint: -3.3, height: 3.44, lateral: -0.10 }],
+    ['marketplace', { create: marketplace, viewpoint: -3.6, height: 5.77, lateral: 1.36 }],
+    ['orchestrator', { create: orchestrator, viewpoint: -3.1, height: 3.55, lateral: 0.68 }],
+    ['taxi', { create: taxi, viewpoint: -3.7, height: 5.40, lateral: 1.08 }],
+  ]);
+  const route: Stop[] = [
+    { id: 'intro', create: signal, viewpoint: -3.4, height: 3.85, lateral: 0, category: 'intro' },
+    ...projects.map((project) => ({
+      ...(scenes.get(project.scene ?? project.exhibit?.scene ?? '') ?? genericView),
+      id: project.id,
+      category: typeof project.category === 'string' ? project.category : project.category.type,
+      exhibit: project.exhibit,
+    })),
+    { id: 'closing', create: exitBeacon, viewpoint: -3.8, height: 3.86, lateral: 0.22, category: 'exit' },
+  ];
+
+  function crossesCategories(index: number) {
+    const first = route[index].category;
+    const next = route[index + 1]?.category;
+    return Boolean(next && first !== next && first !== 'intro' && next !== 'exit');
+  }
+
+  function routeSignalPoint(position: number, target: THREE.Vector3) {
+    const index = Math.floor(position);
+    const mix = position - index;
+    const from = route[index];
+    const to = route[Math.min(route.length - 1, index + 1)];
+    const transitionBend = crossesCategories(index) ? 2.4 : 0.83;
+    const bend = Math.sin(Math.PI * mix) ** 2;
+    const lateral = THREE.MathUtils.lerp(from.lateral, to.lateral, stagger(mix, 0, 1));
+    return target.set(lateral + 3.38 + bend * transitionBend, -0.82 - bend * 0.92, -position * spacing + 4.95);
+  }
+
+  function addCategoryThreshold(parent: THREE.Group) {
+    for (const side of [-1, 1]) {
+      const a = vector(-1.6 + 7.2 * side, floor, -13.8);
+      const b = vector(-1.6 + 6.0 * side, 3.7, -13.6);
+      const c = vector(-1.6 + 2.4 * side, 5.65, -13.6);
+      rod(parent, a, b, 0.21, materials.metal);
+      rod(parent, b, c, 0.15, materials.copper);
+      rod(parent, b.clone().lerp(c, 0.16).add(vector(0, -0.14, 0.06)), c.clone().add(vector(0, -0.14, 0.06)), 0.036, side < 0 ? materials.beam : materials.blue);
+    }
+  }
+
   const installations: THREE.Group[] = [];
-  const exhibits = [signal, mcp, evidence, archive, marketplace, orchestrator, taxi, exitBeacon];
-  exhibits.forEach((create, index) => {
+  const effects: Array<DecisionEffect | void> = [];
+  route.forEach((stop, index) => {
     const station = new THREE.Group();
+    station.name = stop.id;
     station.position.z = -index * spacing;
     scene.add(station);
     stations.push(station);
     groundSegment(station, index);
+    if (index < route.length - 1) {
+      const line = Array.from({ length: 9 }, (_, knot) =>
+        routeSignalPoint(index + knot / 8, new THREE.Vector3()).sub(station.position));
+      tube(station, line, 0.025, materials.copper);
+    }
+    if (crossesCategories(index)) addCategoryThreshold(station);
+
     const installation = new THREE.Group();
+    installation.position.x = stop.lateral;
     station.add(installation);
     installations.push(installation);
-    create(installation);
+    const accent = stop.exhibit?.accent;
+    const material = accent && /^#[0-9a-f]{6}$/i.test(accent)
+      ? new THREE.MeshBasicMaterial({ color: accent, toneMapped: false })
+      : materials.blue;
+    effects.push(stop.create(installation, material, stop.exhibit));
   });
 
   const intro = installations[0];
+  const routeBeacon = new THREE.Group();
+  scene.add(routeBeacon);
+  const beaconGlow = new THREE.Sprite(amberGlow);
+  beaconGlow.scale.set(2.9, 2.9, 1);
+  routeBeacon.add(beaconGlow);
+  const beaconCore = globe(routeBeacon, 0, 0, 0, 0.16, materials.beam);
+  beaconCore.scale.z = 1.48;
+  const wakes = Array.from({ length: 4 }, (_, index) => {
+    const wake = globe(scene, 0, 0, 0, 0.094 - index * 0.014, materials.beam);
+    wake.scale.z *= 1.53;
+    return wake;
+  });
+
   let progress = 0;
+  let travelDirection = 1;
+  let inspection = 1;
   let currentTheme: Theme = 'dark';
   let guideReduced = false;
   let clockSeconds = 0;
   let portrait = false;
   let introScale = 1;
+  let introLift = 0;
   const aim = new THREE.Vector3();
-  const viewingX = [-3.4, -4.0, -2.8, -3.3, -3.6, -3.1, -3.7, -3.8];
-  const tilt = [3.85, 3.55, 5.7, 3.44, 5.77, 3.55, 5.40, 3.86];
 
   function render() {
     const from = Math.floor(progress);
-    const to = Math.min(from + 1, stations.length - 1);
+    const to = Math.min(from + 1, route.length - 1);
     const mix = progress - from;
     const z = -progress * spacing;
-    const y = THREE.MathUtils.lerp(tilt[from], tilt[to], mix);
-    const x = THREE.MathUtils.lerp(viewingX[from], viewingX[to], mix);
+    const y = THREE.MathUtils.lerp(route[from].height, route[to].height, mix);
+    const x = THREE.MathUtils.lerp(route[from].viewpoint, route[to].viewpoint, mix);
+    const lateral = THREE.MathUtils.lerp(route[from].lateral, route[to].lateral, stagger(mix, 0, 1));
+    const bend = Math.sin(Math.PI * mix) ** 2;
+    const crossing = crossesCategories(from);
 
-    // The camera passes each exhibit on the service lane, then returns to its next viewing angle.
-    const sidestep = Math.sin(Math.PI * mix) ** 2;
-    const cameraX = portrait ? x * 0.55 - sidestep * 5.9 : x - sidestep * 4.2;
-    camera.position.set(cameraX, portrait ? y + 0.5 : y, z + (portrait ? 24.0 : 17.8));
-    const portraitAim = -3.55 - 2.7 * (1 - introScale) * Math.max(0, 1 - progress);
-    aim.set(portrait ? 0 : x - 0.62, portrait ? portraitAim : 0.65, z);
+    // The camera banks around each station; the category threshold follows a wider turn.
+    const serviceLane = bend * (crossing ? 6.8 : 4.2);
+    const cameraX = lateral + (portrait ? x * 0.55 - serviceLane * 1.26 : x - serviceLane);
+    const lift = bend * (crossing ? 2.0 : 0.68);
+    camera.position.set(cameraX, y + lift + (portrait ? 0.5 : 0), z + (portrait ? 24.0 : 17.8));
+    const portraitAim = -3.55 - (2.7 * (1 - introScale) + introLift) * Math.max(0, 1 - progress);
+    aim.set(lateral + (portrait ? 0 : x - 0.62) - bend * 0.53, (portrait ? portraitAim : 0.65) + lift * 0.29, z - bend * 2.5);
     camera.lookAt(aim);
-    bounce.position.set(3.4, 0.55, z + 3.8);
-    stations.forEach((station, i) => { station.visible = i >= from - 1 && i <= to + 1; });
-    const animationTime = clockSeconds + progress * 3;
+    camera.rotateZ(bend * (crossing ? -0.033 : -0.017));
+    bounce.position.set(lateral + 3.4, 0.55, z + 3.8);
+    const palette = palettes[currentTheme];
+    const personal = THREE.MathUtils.lerp(Number(route[from].category === 'personal'), Number(route[to].category === 'personal'), mix);
+    const dark = currentTheme === 'dark';
+    fog.color.set(palette.haze).lerp(personalHaze[currentTheme], personal * 0.57);
+    bounce.color.copy(warmBounce).lerp(coolBounce, personal * (dark ? 0.52 : 0.28));
+    rim.color.copy(warmRim).lerp(coolRim, personal * 0.75);
+
+    const station = Math.round(progress);
+    stations.forEach((section, index) => {
+      section.visible = index >= from - 1 && index <= to + 1;
+      if (section.visible) effects[index]?.(guideReduced || index < station ? 1 : index === station ? inspection : 0);
+    });
+
+    const animationTime = guideReduced ? 0 : clockSeconds + progress * 3;
     for (const motion of motions) {
       motion.group.rotation[motion.axis] = motion.initial + motion.phase + motion.speed * animationTime;
     }
+    routeSignalPoint(progress, routeBeacon.position);
+    wakes.forEach((wake, index) => {
+      const behind = progress - travelDirection * (index + 1) * 0.021;
+      wake.visible = !guideReduced && behind >= 0 && behind <= route.length - 1;
+      if (wake.visible) routeSignalPoint(behind, wake.position);
+    });
     renderer.render(scene, camera);
     renderer.autoClear = false;
     renderer.render(shadeScene, shadeCamera);
     renderer.autoClear = true;
 
-    const station = Math.round(progress);
     const movement = guideReduced ? 0 : Math.min(1, Math.abs(progress - station) * 2);
     companion.update(performance.now() / 1000 + clockSeconds, station, movement, true, currentTheme, guideReduced);
     relayView.render(currentTheme);
   }
+
+  const warmBounce = new THREE.Color(0xf49a5a);
+  const coolBounce = new THREE.Color(0xaaccab);
+  const warmRim = new THREE.Color(0xa0e3df);
+  const coolRim = new THREE.Color(0x94cedb);
+  const personalHaze = {
+    dark: new THREE.Color(0x162c2a),
+    light: new THREE.Color(0xc0cbc3),
+  };
 
   function resize() {
     const width = canvas.clientWidth || window.innerWidth;
@@ -670,7 +952,9 @@ export function createJourney(canvas: HTMLCanvasElement) {
     const aspect = width / height;
     portrait = aspect < 0.91;
     shadeMaterial.uniforms.portrait.value = window.matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
-    introScale = portrait ? THREE.MathUtils.clamp(0.74 + (height - 640) / 700, 0.72, 1) : 1;
+    const shortPortrait = portrait ? 1 - THREE.MathUtils.smoothstep(height, 640, 776) : 0;
+    introScale = portrait ? THREE.MathUtils.clamp(0.74 + (height - 640) / 700, 0.72, 1) - shortPortrait * 0.12 : 1;
+    introLift = shortPortrait * 0.94;
     intro.scale.setScalar(introScale);
     intro.position.y = floor * (1 - introScale);
     camera.aspect = aspect;
@@ -733,8 +1017,11 @@ export function createJourney(canvas: HTMLCanvasElement) {
     render();
   }
 
-  function setProgress(value: number) {
-    progress = THREE.MathUtils.clamp(value, 0, stations.length - 1);
+  function setProgress(value: number, amount = 1) {
+    const target = THREE.MathUtils.clamp(value, 0, stations.length - 1);
+    if (Math.abs(target - progress) > 0.0001) travelDirection = Math.sign(target - progress);
+    progress = target;
+    inspection = THREE.MathUtils.clamp(amount, 0, 1);
     render();
   }
 
