@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { createPlaque } from './capsule-plaque';
+import { createChamberGate } from './chamber-gate';
 
 export interface CapsuleStop {
   id: string;
   scene?: string;
+  category?: 'work' | 'personal' | 'bookend';
   title: string;
   caption: string;
   kicker: string;
@@ -11,7 +13,14 @@ export interface CapsuleStop {
 }
 
 const lowerDeck = -5.35;
-const pitch = 34;
+const pitch = 49;
+const gateOffset = -7.65;
+const approachEnd = .25;
+const crossingStart = .41;
+const crossingEnd = .64;
+const closingEnd = .76;
+const gateFrontDistance = 14.9;
+const gateBackDistance = 9.8;
 const fullCircle = Math.PI * 2;
 const point = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -31,7 +40,8 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
   const fill = new THREE.DirectionalLight(0x92add8, 2.45);
   fill.position.set(8, 4, -7);
   const bounce = new THREE.PointLight(0xffa84d, 150, 24, 1.7);
-  stage.add(main, fill, bounce, new THREE.HemisphereLight(light ? 0xd1d7e7 : 0x98aecf, 0x3b2a2b, 1.95));
+  const gatewayLight = new THREE.PointLight(0xffd8b1, 0, 25, 1.35);
+  stage.add(main, fill, bounce, gatewayLight, new THREE.HemisphereLight(light ? 0xd1d7e7 : 0x98aecf, 0x3b2a2b, 1.95));
 
   function paintedTexture(width: number, height: number, draw: (context: CanvasRenderingContext2D) => void) {
     const surface = document.createElement('canvas');
@@ -537,15 +547,32 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     ['internship', prototypeBench], ['ic1', applicationLayers], ['ic2', operationsTower],
   ]);
   const colors = [0xff9f42, 0xffb056, 0x95b9d6, 0xffb16b, 0xe49149, 0x9cbbdf, 0xe1b56b, 0xff9834].map((hex) => new THREE.Color(hex));
-  const path = new THREE.CatmullRomCurve3(stops.map((_, index) => point(Math.sin(index * .92) * 6.4, 0, -pitch * index)));
   const rooms = stops.map((stop, index) => ({
     stop,
-    center: path.points[index],
+    center: point(Math.sin(index * .92) * 6.4, 0, -pitch * index),
     group: undefined as THREE.Group | undefined,
     exhibit: undefined as THREE.Group | undefined,
     plaque: undefined as THREE.Group | undefined,
     lean: index % 2 ? 1 : -1,
   }));
+
+  const passages = rooms.slice(1).map((room, index) => {
+    const previous = rooms[index].center;
+    const focus = point(room.center.x + 1.1, .53, room.center.z);
+    const gateZ = previous.z + gateOffset;
+    const throwDepth = gateZ - focus.z;
+    const farRatio = gateFrontDistance / throwDepth;
+    const portalX = (previous.x - 11.30 + focus.x * farRatio) / (1 + farRatio);
+    const slope = (focus.x - portalX) / throwDepth;
+    return {
+      destination: room.stop.id,
+      kind: room.stop.category === 'personal' || room.stop.id === rooms.at(-1)?.stop.id ? 'lens' as const : 'vault' as const,
+      center: point(portalX, 0, gateZ),
+      focus, slope, angle: -Math.atan(slope),
+      door: undefined as ReturnType<typeof createChamberGate> | undefined,
+      renderedOpen: -1,
+    };
+  });
 
   const dust = new THREE.PointsMaterial({ color: 0xc7be9c, size: .046, transparent: true, opacity: .78, sizeAttenuation: true });
   const flatDummy = new THREE.Object3D();
@@ -556,20 +583,6 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     box(parent, 0, lowerDeck + .008, -.18, 16.5, .063, pitch, graphite);
     for (const side of [-1, 1]) {
       wire(parent, [point(side * 6.74, lowerDeck + .09, 13.2), point(side * 7.91, lowerDeck + .08, 2.2), point(side * 7.08 + spanX * .38, lowerDeck + .08, -9.3), point(side * 6.74 + spanX * .52, lowerDeck + .08, -17.1)], .048, gold);
-      wire(parent, [point(side * 8.77, -3.87, 15), point(side * 9.3, -.83, -2), point(side * 7.89 + spanX * .45, -.07, -18.8)], .061, brass);
-    }
-
-    for (const z of [-12.2, -20.1]) {
-      const offset = spanX * (-z / pitch) * .62;
-      const arch = ring(parent, offset, -2.72, z, z < -15 ? 10.5 : 9.74, .24, metal, Math.PI);
-      arch.scale.z = 2.1;
-      ring(parent, offset, -2.72, z + .28, z < -15 ? 10.37 : 9.60, .065, gold, Math.PI);
-      ring(parent, offset, -2.72, z + .31, z < -15 ? 10.28 : 9.51, .022, amber, 1.56).rotation.z = z < -15 ? .47 : 1.13;
-      for (const side of [-1, 1]) {
-        const x = offset + side * (z < -15 ? 10.48 : 9.74);
-        box(parent, x, -4, z, .47, 2.67, 1.17, graphite);
-        box(parent, x, -3.77, z + .65, .075, 1.63, .053, brass);
-      }
     }
 
     const strips = new THREE.InstancedMesh(unitBox, index % 3 === 0 ? ice : brass, 24);
@@ -625,6 +638,71 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     }
   }
 
+  function chamberArchitecture(parent: THREE.Group, category: CapsuleStop['category']) {
+    if (category === 'personal') {
+      const ellipse = ring(parent, 0, .28, -8.18, 7.82, .085, graphite, Math.PI);
+      ellipse.scale.y = .59;
+      const lamp = ring(parent, 0, .28, -7.98, 7.52, .027, ice, Math.PI * .90);
+      lamp.rotation.z = Math.PI * .05;
+      lamp.scale.y = .61;
+      for (const side of [-1, 1]) {
+        const outer = point(side * 7.6, lowerDeck + .19, -7.38);
+        const inner = point(side * 6.62, 2.85, -7.97);
+        rod(parent, outer, inner, .13, metal);
+        halo(parent, side * 6.46, 1.1, -8.57, 5.3, 6.8, blueHalo);
+      }
+    } else if (category === 'work') {
+      for (const side of [-1, 1]) {
+        const x = side * 7.78;
+        box(parent, x, -.81, -8.13, .60, 9.02, 1.42, graphite);
+        box(parent, x, .27, -7.30, .074, 6.5, .080, gold);
+        rod(parent, point(x, 3.65, -8.12), point(side * 4.70, 5.45, -8.14), .19, brass);
+      }
+    }
+  }
+
+  function threshold(parent: THREE.Group, index: number) {
+    const passage = passages[index];
+    if (!passage) return;
+    const door = createChamberGate(passage.kind, rooms[index + 1].stop.title);
+    passage.door = door;
+    door.object.position.copy(passage.center).sub(rooms[index].center);
+    door.object.rotation.y = passage.angle;
+    parent.add(door.object);
+
+    const frame = new THREE.Group();
+    frame.position.copy(door.object.position);
+    frame.rotation.y = passage.angle;
+    parent.add(frame);
+    const isLens = passage.kind === 'lens';
+    const edge = isLens ? ice : amber;
+    const sideMaterial = isLens ? metal : graphite;
+    const underside = isLens ? 5.87 : 6.09;
+    box(frame, 0, -4.45, -.62, 11.72, .34, 21.90, sideMaterial);
+    box(frame, 0, underside + .19, -.45, 11.96, .39, 20.14, sideMaterial);
+    const beams = isLens ? [-8.2, -5.6, -3.0, 3.0, 5.6, 8.2] : [-7.70, -3.9, 3.9, 7.70];
+    for (const depth of beams) {
+      box(frame, 0, underside - .12, depth, 11.54, .25, isLens ? .27 : .61, isLens ? metal : brass);
+      box(frame, 0, underside - .246, depth + .06, 8.92, .040, .073, edge);
+    }
+    for (const side of [-1, 1]) {
+      const x = side * 5.71;
+      const forward = side === 1 ? 4.82 : 8.91;
+      box(frame, x, .68, forward * .5, .46, 10.18, forward, sideMaterial);
+      box(frame, x, .68, -6.04, .46, 10.18, 9.61, sideMaterial);
+      box(frame, x - side * .283, 3.46, -4.60, .079, .072, 8.17, edge);
+      box(frame, x - side * .283, -2.92, -5.06, .060, .091, 8.93, isLens ? ice : brass);
+      box(frame, side * 2.93, -4.25, -.92, .071, .052, 19.86, edge);
+      for (let bay = 0; bay < 3; bay++) {
+        const depth = -3.3 - bay * 2.56;
+        box(frame, x - side * .28, -.07, depth, .099, 7.01, isLens ? .092 : .31, isLens ? graphite : brass);
+        box(frame, x - side * .345, 1.7, depth + .16, .044, 1.31, .055, edge);
+      }
+      halo(frame, x * .89, -.04, -9.92, 4.17, 6.2, isLens ? blueHalo : goldHalo);
+    }
+    batchBoxes(frame);
+  }
+
   function build(index: number) {
     const room = rooms[index];
     if (room.group) return;
@@ -634,7 +712,12 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     stage.add(group);
     room.group = group;
     tunnel(group, index);
+    const backdropStructure = new THREE.Group();
+    backdropStructure.position.x = 5.83;
+    group.add(backdropStructure);
+    chamberArchitecture(backdropStructure, room.stop.category);
     batchBoxes(group);
+    threshold(group, index);
     const exhibit = new THREE.Group();
     group.add(exhibit);
     room.exhibit = exhibit;
@@ -671,7 +754,20 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
   let portrait = false;
   let disposed = false;
   const aim = point(0, 0, 0);
-  const center = point(0, 0, 0);
+  const restFrom = point(0, 0, 0);
+  const restTo = point(0, 0, 0);
+  const lookFrom = point(0, 0, 0);
+  const lookTo = point(0, 0, 0);
+  const gateFront = point(0, 0, 0);
+  const gateBack = point(0, 0, 0);
+  const through = point(0, 0, 0);
+  const curveStart = point(0, 0, 0);
+  const curveEnd = point(0, 0, 0);
+  const normalFill = new THREE.Color(0x92add8);
+  const coolFill = new THREE.Color(0x80c4f0);
+  const normalHaze = new THREE.Color(light ? '#3a3841' : '#151b2a');
+  const coolHaze = new THREE.Color(light ? '#384856' : '#122c3b');
+  const blueBounce = new THREE.Color(0x71bfec);
   const hitTest = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
 
@@ -729,6 +825,74 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     });
   }
 
+  function gateOpen(fraction: number) {
+    return THREE.MathUtils.smoothstep(fraction, approachEnd, crossingStart)
+      * (1 - THREE.MathUtils.smoothstep(fraction, crossingEnd, closingEnd));
+  }
+
+  function getPassage() {
+    const index = Math.floor(progress);
+    const fraction = progress - index;
+    const passage = passages[index];
+    if (!passage || fraction <= 0.001) return null;
+    const phase = fraction < approachEnd ? 'approach' : fraction < crossingStart ? 'opening'
+      : fraction <= crossingEnd ? 'crossing' : fraction < closingEnd ? 'closing' : 'reveal';
+    return {
+      destination: passage.destination, kind: passage.kind, open: gateOpen(fraction), fraction,
+      phase, crossed: THREE.MathUtils.smoothstep(fraction, crossingStart, crossingEnd) >= gateFrontDistance / (gateFrontDistance + gateBackDistance),
+    };
+  }
+
+  function restPose(index: number, position: THREE.Vector3, target: THREE.Vector3) {
+    const center = rooms[index].center;
+    position.set(center.x - (portrait ? .9 : 3.50), portrait ? 3.15 : 3.25, center.z + (portrait ? 25.1 : 19));
+    target.set(center.x - (portrait ? 0 : 2.28), portrait ? -1.47 : .24, center.z);
+  }
+
+  function cubic(out: THREE.Vector3, from: THREE.Vector3, first: THREE.Vector3, second: THREE.Vector3, to: THREE.Vector3, amount: number) {
+    const remaining = 1 - amount;
+    return out.copy(from).multiplyScalar(remaining ** 3)
+      .addScaledVector(first, 3 * remaining ** 2 * amount)
+      .addScaledVector(second, 3 * remaining * amount ** 2)
+      .addScaledVector(to, amount ** 3);
+  }
+
+  function flight(index: number, fraction: number) {
+    const next = index + 1;
+    const passage = passages[index];
+    const { center: doorCenter, slope, focus } = passage;
+    restPose(next, restTo, lookTo);
+    gateFront.set(doorCenter.x - slope * gateFrontDistance, .36, doorCenter.z + gateFrontDistance);
+    gateBack.set(doorCenter.x + slope * gateBackDistance, .18, doorCenter.z - gateBackDistance);
+    // This sightline follows the physical passage axis all the way to the next exhibit.
+    through.copy(focus);
+
+    if (fraction < approachEnd) {
+      const approach = THREE.MathUtils.smoothstep(fraction, 0, approachEnd);
+      curveStart.copy(restFrom).add(point(-5.1, .32, portrait ? -5.55 : -3.75));
+      curveEnd.copy(gateFront).add(point(0, .65, 5.18));
+      cubic(camera.position, restFrom, curveStart, curveEnd, gateFront, approach);
+      aim.copy(lookFrom).lerp(through, THREE.MathUtils.smoothstep(fraction, 0, approachEnd * .90));
+    } else if (fraction < crossingStart) {
+      camera.position.copy(gateFront);
+      aim.copy(through);
+    } else if (fraction <= crossingEnd) {
+      const crossing = THREE.MathUtils.smoothstep(fraction, crossingStart, crossingEnd);
+      camera.position.copy(gateFront).lerp(gateBack, crossing);
+      aim.copy(through).lerp(lookTo, THREE.MathUtils.smoothstep(crossing, .33, 1) * .47);
+    } else if (fraction < closingEnd) {
+      camera.position.copy(gateBack);
+      const lookAcross = THREE.MathUtils.smoothstep(fraction, crossingEnd, closingEnd);
+      aim.copy(through).lerp(lookTo, .47 + lookAcross * .22);
+    } else {
+      const reveal = THREE.MathUtils.smoothstep(fraction, closingEnd, 1);
+      curveStart.copy(gateBack).add(point(1.30, .19, -1.95));
+      curveEnd.copy(restTo).add(point(-4.92, .69, 2.20));
+      cubic(camera.position, gateBack, curveStart, curveEnd, restTo, reveal);
+      aim.copy(through).lerp(lookTo, .69 + reveal * .31);
+    }
+  }
+
   function render() {
     if (disposed) return;
     const active = Math.round(progress);
@@ -736,19 +900,44 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
     const origin = Math.floor(progress);
     const next = Math.min(origin + 1, rooms.length - 1);
     const fraction = progress - origin;
-    if (rooms.length > 1) path.getPoint(progress / (rooms.length - 1), center);
-    else center.copy(rooms[0].center);
-    const sweep = Math.sin(Math.PI * fraction) ** 2;
-    const turn = .48 * rooms[origin].lean * sweep;
-    const targetZ = center.z;
-    const distance = portrait ? 25.1 : 19;
-    camera.position.set(center.x - (portrait ? .9 : 3.50) - sweep * (portrait ? 4.7 : 4.1) + turn,
-      (portrait ? 3.15 : 3.25) + sweep * 1.85, targetZ + distance - sweep * 1.8);
-    aim.set(center.x - (portrait ? 0 : 2.28) + turn, portrait ? -1.47 + sweep * .45 : .24 + sweep * .35, targetZ - sweep * 2.15);
+    const traveling = next !== origin && fraction > 0;
+    const passage = getPassage();
+    restPose(origin, restFrom, lookFrom);
+    camera.position.copy(restFrom);
+    aim.copy(lookFrom);
+    if (traveling) flight(origin, fraction);
     camera.lookAt(aim);
-    camera.rotateZ(sweep * .072 * rooms[origin].lean);
-    bounce.position.set(center.x + 3.2, .52, targetZ + 5.28);
-    bounce.color.copy(colors[origin % colors.length]).lerp(colors[next % colors.length], fraction * .7);
+    gatewayLight.intensity = 0;
+    if (traveling) {
+      const gate = passages[origin];
+      const front = 7.4;
+      gatewayLight.position.set(gate.center.x - gate.slope * front, 2.6, gate.center.z + front);
+      gatewayLight.color.setHex(gate.kind === 'lens' ? 0xa8d8ff : 0xffd0a5);
+      gatewayLight.intensity = 110 * THREE.MathUtils.smoothstep(fraction, 0, .17)
+        * (1 - THREE.MathUtils.smoothstep(fraction, .79, .99));
+    }
+    const banking = Math.sin(Math.PI * fraction / approachEnd) ** 2;
+    if (fraction < approachEnd) camera.rotateZ(banking * .063 * rooms[origin].lean);
+    passages.forEach((entry, index) => {
+      if (!entry.door) return;
+      const amount = index === origin ? passage?.open ?? 0 : 0;
+      if (entry.renderedOpen !== amount) {
+        entry.door.setOpen(amount);
+        entry.renderedOpen = amount;
+      }
+    });
+
+    const tint = THREE.MathUtils.smoothstep(fraction, crossingStart, closingEnd);
+    const cool = THREE.MathUtils.lerp(Number(rooms[origin].stop.category === 'personal'), Number(rooms[next].stop.category === 'personal'), tint);
+    fill.color.copy(normalFill).lerp(coolFill, cool * .89);
+    haze.color.copy(normalHaze).lerp(coolHaze, cool * .67);
+    const chamberSightline = THREE.MathUtils.smoothstep(fraction, approachEnd, crossingStart)
+      * (1 - THREE.MathUtils.smoothstep(fraction, crossingEnd, 1));
+    haze.density = .030 - chamberSightline * .012;
+    const from = rooms[origin].center;
+    const to = rooms[next].center;
+    bounce.position.set(THREE.MathUtils.lerp(from.x, to.x, tint) + 3.2, .52, THREE.MathUtils.lerp(from.z, to.z, tint) + 5.28);
+    bounce.color.copy(colors[origin % colors.length]).lerp(colors[next % colors.length], tint * .83).lerp(blueBounce, cool * .72);
     for (const { object, axis, speed, start } of movers) object.rotation[axis] = start + speed * (lowMotion ? 0 : time + progress * 2.25);
     updateFocusedLink();
     renderer.render(stage, camera);
@@ -768,10 +957,13 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
   }
 
   function setProgress(value: number) {
-    progress = THREE.MathUtils.clamp(value, 0, rooms.length - 1);
+    progress = THREE.MathUtils.clamp(lowMotion ? Math.round(value) : value, 0, rooms.length - 1);
   }
 
-  function setReduced(value: boolean) { lowMotion = value; }
+  function setReduced(value: boolean) {
+    lowMotion = value;
+    if (value) progress = Math.round(progress);
+  }
 
   function advanceTime(ms: number) {
     if (!lowMotion && Number.isFinite(ms)) time += ms / 1000;
@@ -809,5 +1001,5 @@ export function createCapsuleWorld(canvas: HTMLCanvasElement, stops: readonly Ca
 
   window.addEventListener('resize', resize);
   resize();
-  return { setProgress, setReduced, advanceTime, render, linkAt, setFocusedLink, dispose };
+  return { setProgress, setReduced, advanceTime, render, linkAt, setFocusedLink, getPassage, dispose };
 }

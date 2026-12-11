@@ -126,3 +126,11 @@
 }
 
 .capsule-loading .capsule-track { opacity: 0; }
+
+/* The extra scroll distance gives the moving doors time to read on a touch screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .capsule-ready .capsule-stop:not(:last-child) {
+    min-height: 155vh;
+    min-height: 155svh;
+  }
+}

@@ -24,8 +24,8 @@ function scrollPosition() {
   const index = next - 1;
   const fraction = Math.max(0, Math.min(1, (scrollY - offsets[index]) / (offsets[index + 1] - offsets[index])));
   // Give each inscription a reading distance before the camera leaves its chamber.
-  const travel = Math.max(0, Math.min(1, (fraction - .17) / .76));
-  const progress = index + travel * travel * (3 - 2 * travel);
+  const travel = Math.max(0, Math.min(1, (fraction - .12) / .84));
+  const progress = index + travel;
   return motion.matches ? Math.round(progress) : progress;
 }
 
@@ -125,6 +125,7 @@ const debug = window as Window & {
 };
 debug.render_game_to_text = () => JSON.stringify({
   mode: world ? 'capsule' : 'archive', station: stops[Math.round(position)].id,
+  passage: world?.getPassage() ?? null,
   position: Number(position.toFixed(3)), totalStops: stops.length, reducedMotion: motion.matches,
   coordinates: 'The camera follows the archive passage toward negative Z. Positive Y is up.',
 });

@@ -127,6 +127,7 @@ function capsuleRoute({ profile, projects, experience, journey, labels }, chrono
   return [
     {
       id: 'start',
+      category: 'bookend',
       scene: start.scene,
       title: profile.name,
       caption: start.caption,
@@ -134,6 +135,7 @@ function capsuleRoute({ profile, projects, experience, journey, labels }, chrono
     },
     ...chronologicalRoles.map((role) => ({
       id: `role-${role.id}`,
+      category: 'work',
       scene: role.scene,
       title: role.title,
       caption: role.caption ?? role.summary,
@@ -142,6 +144,7 @@ function capsuleRoute({ profile, projects, experience, journey, labels }, chrono
     })),
     ...projects.map((project) => ({
       id: project.id,
+      category: project.category,
       scene: project.scene ?? project.exhibit?.scene,
       title: project.title,
       caption: project.caption,
@@ -150,6 +153,7 @@ function capsuleRoute({ profile, projects, experience, journey, labels }, chrono
     })),
     {
       id: 'end',
+      category: 'bookend',
       scene: end.scene,
       title: [...end.heading.lines, end.heading.emphasis].join(' '),
       caption: end.caption,

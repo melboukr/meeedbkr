@@ -82,3 +82,17 @@ test('generated role and project anchors cannot collide', () => {
   content.experience.roles[0].relatedProjects = [];
   assert.throws(() => validateContent(content), /generated anchor/);
 });
+
+test('chamber entrances follow the editable category when a project moves', () => {
+  const content = loadContent();
+  const project = content.projects[0];
+  project.category = 'personal';
+  content.projects.reverse();
+  const stops = readStops(renderHome(content));
+  assert.equal(stops.find(stop => stop.id === project.id).category, 'personal');
+  for (const role of content.experience.roles) {
+    assert.equal(stops.find(stop => stop.id === 'role-' + role.id).category, 'work');
+  }
+  assert.equal(stops[0].category, 'bookend');
+  assert.equal(stops.at(-1).category, 'bookend');
+});
