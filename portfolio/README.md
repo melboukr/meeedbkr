@@ -14,3 +14,5 @@ npm run preview
 The production path is `/meeedbkr/`. Open that path when previewing the build. The build redirects the earlier `/meeedbkr/portfolio/` URL. The Portfolio Pages workflow builds on pull requests and deploys from `main` through GitHub Actions.
 
 Keep chapter IDs stable for shared links. The order of chapters in `index.html` matches the order of camera stops in the Three.js scene. Check the journey at 360 px and 390 px, including touch scrolling, keyboard navigation, both themes, reduced motion, and a browser with WebGL disabled. Keep project descriptions suitable for a public audience.
+
+Space Grotesk and Instrument Serif are served locally from `public/fonts/`. Each font’s Open Font License is included alongside it.

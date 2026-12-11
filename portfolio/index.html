@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Mohammed El-Boukri, Software Engineer II at Oracle. Explore six case studies in agentic AI, MCP, retrieval, and data engineering.">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#0f151b">
+  <meta name="theme-color" content="#111413">
   <title>Mohammed El-Boukri · AI Engineering</title>
   <link rel="canonical" href="https://melboukr.github.io/meeedbkr/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./src/style.css">
   <script>
     try {
@@ -33,12 +34,12 @@
     </nav>
   </header>
   <main id="journey">
-    <section class="chapter intro" id="start" aria-labelledby="hero-title" data-stop="0" data-station="Start">
+    <section class="chapter intro" id="start" aria-labelledby="hero-title" data-stop="0" data-station="Introduction">
       <div class="chapter-copy">
         <p class="chapter-meta"><span>Software Engineer II</span><span aria-hidden="true"></span>Oracle</p>
         <h1 id="hero-title">I teach the<br>machine<br><em>to listen.</em></h1>
         <p class="description">I build AI agents and the Python services behind them, from the tools they call to the checks that verify their answers.</p>
-        <a class="action action-primary" href="#mcp">Start exploring <span aria-hidden="true">↘</span></a>
+        <a class="action action-primary" href="#mcp">Explore projects <span aria-hidden="true">↘</span></a>
       </div>
     </section>
     <section class="chapter project-chapter" id="mcp" aria-labelledby="mcp-title" data-stop="1" data-station="Tool Foundry">
@@ -97,7 +98,7 @@
     </section>
     <section class="chapter project-chapter" id="marketplace" aria-labelledby="marketplace-title" data-stop="4" data-station="Dispatch Grid">
       <div class="chapter-copy">
-        <p class="chapter-meta"><span>Dispatch Grid</span><span aria-hidden="true"></span>Personal project · Public data</p>
+        <p class="chapter-meta"><span>Dispatch Grid</span><span aria-hidden="true"></span>Personal · Public data</p>
         <h2 id="marketplace-title">Marketplace Operations Copilot</h2>
         <p class="description">Delivery-risk ranking, demand forecasts, and cited answers in one dashboard.</p>
         <details class="case-source">
@@ -115,7 +116,7 @@
     </section>
     <section class="chapter project-chapter" id="agents" aria-labelledby="agents-title" data-stop="5" data-station="Agent Workshop">
       <div class="chapter-copy">
-        <p class="chapter-meta"><span>Agent Workshop</span><span aria-hidden="true"></span>Personal project · Reference implementations</p>
+        <p class="chapter-meta"><span>Agent Workshop</span><span aria-hidden="true"></span>Personal · Reference implementations</p>
         <h2 id="agents-title">Agentic Python Projects</h2>
         <p class="description">Five small agents with explicit tool contracts and offline tests.</p>
         <details class="case-source">
@@ -133,7 +134,7 @@
     </section>
     <section class="chapter project-chapter" id="taxi" aria-labelledby="taxi-title" data-stop="6" data-station="Data Line">
       <div class="chapter-copy">
-        <p class="chapter-meta"><span>Data Line</span><span aria-hidden="true"></span>Personal project · Public data</p>
+        <p class="chapter-meta"><span>Data Line</span><span aria-hidden="true"></span>Personal · Public data</p>
         <h2 id="taxi-title">NYC Taxi Data Engineering Lab</h2>
         <p class="description">A replayable batch pipeline from raw trip files to warehouse facts.</p>
         <details class="case-source">
@@ -180,9 +181,10 @@
   </main>
   <nav class="journey-hud" aria-label="Journey controls" hidden>
     <div class="hud-location">
-      <p><span id="hud-number">00</span><span class="hud-slash"> / 06</span><span id="hud-station">Start</span></p>
+      <p><span id="hud-number">00</span><span class="hud-slash"> / 06</span><span id="hud-station">Introduction</span></p>
       <div class="journey-track" aria-hidden="true"><i></i></div>
     </div>
+    <p class="hud-guide" aria-hidden="true"><span id="hud-guide">Scroll to travel</span></p>
     <div class="hud-controls">
       <button id="previous-stop" type="button" aria-label="Previous stop" title="Previous stop"><span aria-hidden="true">←</span></button>
       <button id="next-stop" type="button" aria-label="Next stop" title="Next stop"><span aria-hidden="true">→</span></button>

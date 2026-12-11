@@ -3,7 +3,16 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: '/meeedbkr/',
   build: {
-    // The WebGL engine is lazy-loaded by main.ts.
     chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            // Cache the lazy-loaded engine independently from the changing scene.
+            { name: 'three', test: /node_modules[\\/]three[\\/]/ },
+          ],
+        },
+      },
+    },
   },
 });

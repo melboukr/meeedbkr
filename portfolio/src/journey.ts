@@ -8,14 +8,14 @@ const copper = 0xbf6b3c;
 
 const palettes = {
   dark: {
-    background: '#071019', horizon: '#202c35', haze: '#111c26', metal: 0x243745,
-    panel: 0x121d28, darkMetal: 0x0c141d, line: 0x466072, silver: 0x9caeb4,
-    beam: 0xffb778, blue: 0x83b5ca, sky: 0xc7e0ff, floor: 0x141d25,
+    background: '#080a0d', horizon: '#33302c', haze: '#292825', metal: 0x50585a,
+    panel: 0x353a38, darkMetal: 0x202627, line: 0x4b514b, silver: 0xa9afa5,
+    beam: 0xffb176, blue: 0x73ccc2, sky: 0xb0c5ce, floor: 0x2c302d,
   },
   light: {
-    background: '#aeb8c0', horizon: '#e1d6c3', haze: '#d0cdc6', metal: 0x6f7c83,
-    panel: 0x9b9890, darkMetal: 0x59636a, line: 0x899295, silver: 0xe4d7bd,
-    beam: 0xe89555, blue: 0x29728d, sky: 0xfff1dd, floor: 0xabaaa1,
+    background: '#c8c4bb', horizon: '#e5d9c1', haze: '#d7d0c1', metal: 0x8c958d,
+    panel: 0xbab4a4, darkMetal: 0x606861, line: 0x93978a, silver: 0xe1d4b7,
+    beam: 0xfdad68, blue: 0x317e79, sky: 0xffe9d1, floor: 0xb0ab9b,
   },
 };
 
@@ -29,18 +29,72 @@ export function createJourney(canvas: HTMLCanvasElement) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
   const scene = new THREE.Scene();
-  const fog = new THREE.FogExp2(palettes.dark.haze, 0.022);
+  const fog = new THREE.FogExp2(palettes.dark.haze, 0.027);
   scene.fog = fog;
 
   const camera = new THREE.PerspectiveCamera(39, 1, 0.15, 125);
-  const hemisphere = new THREE.HemisphereLight(0xe5ebff, 0x89786b, 2.2);
+  const hemisphere = new THREE.HemisphereLight(0xb0c5ce, 0x635044, 1.25);
   scene.add(hemisphere);
-  const keyLight = new THREE.DirectionalLight(0xffd4a7, 2.65);
-  keyLight.position.set(-5, 9, 9);
+  const keyLight = new THREE.DirectionalLight(0xffe7cd, 2.8);
+  keyLight.position.set(6, 7, 4);
   scene.add(keyLight);
-  const rim = new THREE.DirectionalLight(0x98c8ff, 2.1);
-  rim.position.set(6, 5, -5);
+  const rim = new THREE.DirectionalLight(0xa0e3df, 3.4);
+  rim.position.set(-6, 5, -5);
   scene.add(rim);
+  const bounce = new THREE.PointLight(0xf49a5a, 90, 19, 1.7);
+  scene.add(bounce);
+
+  // Two painted softboxes give metals a reflection source without loading an HDR file.
+  const studio = document.createElement('canvas');
+  studio.width = 256;
+  studio.height = 128;
+  const studioPaint = studio.getContext('2d');
+  if (studioPaint) {
+    studioPaint.fillStyle = '#3e4545';
+    studioPaint.fillRect(0, 0, 256, 128);
+    const softbox = (x: number, y: number, r: number, color: string) => {
+      const gradient = studioPaint.createRadialGradient(x, y, 2, x, y, r);
+      gradient.addColorStop(0, color);
+      gradient.addColorStop(1, 'rgba(255,255,255,0)');
+      studioPaint.fillStyle = gradient;
+      studioPaint.fillRect(0, 0, 256, 128);
+    };
+    softbox(77, 48, 53, '#ffe7bc');
+    softbox(191, 49, 41, '#b0e5e0');
+    studioPaint.fillStyle = '#fff5dc';
+    studioPaint.fillRect(116, 30, 14, 33);
+    const reflection = new THREE.CanvasTexture(studio);
+    reflection.mapping = THREE.EquirectangularReflectionMapping;
+    reflection.colorSpace = THREE.SRGBColorSpace;
+    scene.environment = reflection;
+  }
+
+  const glimmerCanvas = document.createElement('canvas');
+  glimmerCanvas.width = 64;
+  glimmerCanvas.height = 64;
+  const glimmerPaint = glimmerCanvas.getContext('2d');
+  if (glimmerPaint) {
+    const radial = glimmerPaint.createRadialGradient(32, 32, 1, 32, 32, 32);
+    radial.addColorStop(0, '#fff');
+    radial.addColorStop(0.28, 'rgba(255,255,255,0.40)');
+    radial.addColorStop(0.60, 'rgba(255,255,255,0.09)');
+    radial.addColorStop(1, 'rgba(255,255,255,0)');
+    glimmerPaint.fillStyle = radial;
+    glimmerPaint.fillRect(0, 0, 64, 64);
+  }
+  const glimmerTexture = new THREE.CanvasTexture(glimmerCanvas);
+  const amberGlow = new THREE.SpriteMaterial({
+    color: 0xff862e, map: glimmerTexture, opacity: 0.64, transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  });
+  const atmosphere = new THREE.MeshBasicMaterial({
+    color: 0xe9a77a, map: glimmerTexture, opacity: 0.18, transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    toneMapped: false,
+  });
+  const groundShade = new THREE.MeshBasicMaterial({
+    color: 0x100c08, map: glimmerTexture, opacity: 0.86, transparent: true, depthWrite: false,
+  });
 
   const backdropCanvas = document.createElement('canvas');
   backdropCanvas.width = 512;
@@ -50,20 +104,29 @@ export function createJourney(canvas: HTMLCanvasElement) {
   scene.background = background;
 
   const materials = {
-    metal: new THREE.MeshStandardMaterial({ metalness: 0.48, roughness: 0.42 }),
-    panel: new THREE.MeshStandardMaterial({ metalness: 0.26, roughness: 0.8 }),
-    darkMetal: new THREE.MeshStandardMaterial({ metalness: 0.18, roughness: 0.69 }),
-    copper: new THREE.MeshStandardMaterial({ color: copper, metalness: 0.38, roughness: 0.4 }),
-    silver: new THREE.MeshStandardMaterial({ metalness: 0.22, roughness: 0.36 }),
-    ceramic: new THREE.MeshStandardMaterial({ color: 0xf2dec3, metalness: 0.08, roughness: 0.45 }),
-    beam: new THREE.MeshBasicMaterial(),
-    blue: new THREE.MeshBasicMaterial(),
+    metal: new THREE.MeshStandardMaterial({ metalness: 0.66, roughness: 0.31 }),
+    panel: new THREE.MeshStandardMaterial({ metalness: 0.38, roughness: 0.57 }),
+    darkMetal: new THREE.MeshStandardMaterial({ metalness: 0.46, roughness: 0.5 }),
+    copper: new THREE.MeshStandardMaterial({ color: copper, metalness: 0.69, roughness: 0.32 }),
+    silver: new THREE.MeshStandardMaterial({ metalness: 0.71, roughness: 0.32 }),
+    ceramic: new THREE.MeshStandardMaterial({ color: 0xf2dec3, metalness: 0.22, roughness: 0.3 }),
+    beam: new THREE.MeshBasicMaterial({ toneMapped: false }),
+    blue: new THREE.MeshBasicMaterial({ toneMapped: false }),
     line: new THREE.MeshBasicMaterial(),
-    floor: new THREE.MeshStandardMaterial({ roughness: 0.96, metalness: 0.11 }),
-    shadow: new THREE.MeshBasicMaterial({ color: 0x070e15, transparent: true, opacity: 0.25, depthWrite: false }),
+    floor: new THREE.MeshStandardMaterial({ roughness: 0.73, metalness: 0.18 }),
+    core: new THREE.MeshStandardMaterial({
+      color: 0xc89463, metalness: 0.49, roughness: 0.21, emissive: 0xff7a1d, emissiveIntensity: 0.34,
+      flatShading: true,
+    }),
+    lens: new THREE.MeshPhysicalMaterial({
+      color: 0xd09466, transparent: true, opacity: 0.16, metalness: 0.26,
+      roughness: 0.19, clearcoat: 1, depthWrite: false,
+    }),
   };
   const unitBox = new THREE.BoxGeometry();
   const unitSphere = new THREE.IcosahedronGeometry(1, 1);
+  const plane = new THREE.PlaneGeometry(1, 1);
+  const pillar = new THREE.CylinderGeometry(0.79, 1, 1, 6);
   const vertical = vector(0, 1, 0);
   const cylinderGeometry = new THREE.CylinderGeometry(1, 1, 1, 8);
   const motions: Array<{ group: THREE.Object3D; phase: number; speed: number; axis: 'x' | 'y' | 'z'; initial: number }> = [];
@@ -127,9 +190,24 @@ export function createJourney(canvas: HTMLCanvasElement) {
         const x = side * (11.5 + column * 4.1);
         const z = -11.6 + (column % 2) * 4;
         const height = 3.0 + ((stationNumber + column * 2) % 5) * 1.25;
-        box(parent, x, floor + height / 2, z, 2.7, height, 2.5, materials.panel);
-        box(parent, x, floor + height * 0.69, z + 1.27, 0.041, height * 0.44, 0.052, materials.line);
+        const tower = mesh(parent, pillar, column % 2 === 0 ? materials.panel : materials.darkMetal, x, floor + height / 2, z);
+        tower.scale.set(1.48, height, 2.06 + column * 0.13);
+        tower.rotation.y = Math.PI / 6;
+        box(parent, x, floor + height * 0.61, z + 1.6, 0.085, height * 0.63, 0.12, materials.line);
+        box(parent, x - 0.12, floor + height * 0.84, z + 1.37, 0.082, 0.58, 0.16, column === 0 ? materials.beam : materials.copper);
+        if (column < 2) {
+          rod(parent, vector(x + side * 1.3, floor, z + 2.2), vector(x + side * 0.9, floor + height * 0.93, z - 0.85), 0.15, materials.metal);
+          box(parent, x - side * 1.0, floor + 0.38, z + 2.3, 1.1, 0.74, 1.4, materials.darkMetal);
+        }
       }
+      for (let insulator = 0; insulator < 3; insulator++) {
+        const z = -9 + insulator * 9;
+        box(parent, side * 5.3, floor + 0.17, z, 0.54, 0.31, 0.9, materials.panel);
+        box(parent, side * 5.3, floor + 0.24, z + 0.46, 0.31, 0.034, 0.04, materials.blue);
+      }
+      const mist = mesh(parent, plane, atmosphere, side * 7, floor + 1.1, -13.4);
+      mist.scale.set(11, 4, 1);
+      mist.raycast = () => {};
       if (stationNumber > 0) {
         const z = -10;
         rod(parent, vector(side * 7.8, floor, z), vector(side * 6.4, 3.2, z), 0.16, materials.metal);
@@ -140,16 +218,23 @@ export function createJourney(canvas: HTMLCanvasElement) {
   }
 
   function base(parent: THREE.Group, width: number, depth: number) {
-    const outline = mesh(parent, new THREE.CircleGeometry(width * 0.83, 40), materials.shadow, 0.65, floor + 0.09, 0.2);
+    const outline = mesh(parent, plane, groundShade, 0.65, floor + 0.068, 0.2);
     outline.rotation.x = -Math.PI / 2;
-    outline.scale.y = 0.55;
+    outline.scale.set(width * 2.1, depth * 1.9, 1);
+    outline.raycast = () => {};
     const plate = mesh(parent, new THREE.CylinderGeometry(width / 2, width / 2 + 0.21, 0.6, 8), materials.panel, 0, floor + 0.33, 0);
     plate.scale.z = depth / width;
     plate.rotation.y = Math.PI / 8;
     const top = mesh(parent, new THREE.CylinderGeometry(width / 2 - 0.12, width / 2 - 0.18, 0.085, 8), materials.metal, 0, floor + 0.66, 0);
     top.scale.z = depth / width;
     top.rotation.y = Math.PI / 8;
+    const bevel = mesh(parent, new THREE.CylinderGeometry(width / 2 + 0.025, width / 2 + 0.041, 0.06, 8), materials.copper, 0, floor + 0.595, 0);
+    bevel.scale.z = depth / width;
+    bevel.rotation.y = Math.PI / 8;
     box(parent, 0, floor + 0.34, depth * 0.453, width * 0.43, 0.08, 0.05, materials.copper);
+    for (const edge of [-1, 1]) {
+      box(parent, edge * width * 0.22, floor + 0.31, depth * 0.452, width * 0.055, 0.041, 0.05, materials.blue);
+    }
     box(parent, 0, floor + 0.34, depth * 0.46, width * 0.18, 0.025, 0.02, materials.beam);
   }
 
@@ -157,35 +242,64 @@ export function createJourney(canvas: HTMLCanvasElement) {
     base(parent, 9.4, 5.5);
     const aperture = new THREE.Group();
     aperture.position.set(0, 1.16, -0.34);
-    aperture.rotation.set(0.09, -0.22, -0.12);
+    aperture.rotation.set(0.17, -0.55, -0.14);
     parent.add(aperture);
-    ring(aperture, 0, 0, 0, 3.20, 0.305, materials.metal);
-    ring(aperture, 0, 0, 0.21, 3.15, 0.05, materials.silver);
-    ring(aperture, 0, 0, 0.30, 2.82, 0.083, materials.copper);
-    ring(aperture, 0, 0, 0.38, 2.53, 0.035, materials.beam);
-    ring(aperture, 0, 0, -0.24, 3.58, 0.044, materials.line);
-    ring(aperture, 0, 0, -0.1, 3.81, 0.028, materials.copper, 4.4).rotation.z = -0.5;
+    const collarProfile = [[2.47, -0.51], [3.19, -0.51], [3.36, -0.3], [3.36, 0.04], [3.21, 0.21], [3.14, 0.21], [3.07, 0.29], [2.8, 0.29], [2.65, 0.38], [2.47, 0.38], [2.47, -0.51]];
+    const collar = mesh(aperture, new THREE.LatheGeometry(collarProfile.map(([r, z]) => new THREE.Vector2(r, z)), 88), materials.metal, 0, 0, 0);
+    collar.rotation.x = Math.PI / 2;
+    collar.material = new THREE.MeshStandardMaterial({
+      color: 0x525853, metalness: 0.8, roughness: 0.29, side: THREE.DoubleSide,
+    });
+    ring(aperture, 0, 0, -0.455, 3.20, 0.093, materials.darkMetal);
+    ring(aperture, 0, 0, 0.10, 3.37, 0.054, materials.copper);
+    ring(aperture, 0, 0, 0.34, 2.67, 0.047, materials.silver);
+    ring(aperture, 0, 0, 0.39, 2.47, 0.029, materials.beam, 3.56).rotation.z = -0.25;
+    ring(aperture, 0, 0, 0.39, 2.47, 0.025, materials.blue, 1.78).rotation.z = 3.6;
+    ring(aperture, 0, 0, -0.2, 3.87, 0.034, materials.copper, 2.37).rotation.z = 0.91;
+    ring(aperture, 0, 0, -0.2, 3.65, 0.03, materials.silver, 1.84).rotation.z = 3.64;
     const rotor = new THREE.Group();
-    rotor.position.z = 0.33;
+    rotor.position.z = 0.14;
     aperture.add(rotor);
-    for (let index = 0; index < 16; index++) {
-      const angle = index / 16 * Math.PI * 2;
-      const blade = new THREE.Group();
-      blade.rotation.z = angle;
-      rotor.add(blade);
-      box(blade, 0, 2.84, 0.015, 0.19, 0.3, 0.24, index % 4 === 0 ? materials.beam : materials.ceramic);
-      box(blade, 0.34, 1.93, -0.12, 0.095, 1.19, 0.20, materials.darkMetal).rotation.z = -0.44;
-      box(blade, 0, 3.54, 0, 0.065, index % 4 === 0 ? 0.21 : 0.085, 0.065, materials.silver);
+    const profile = new THREE.Shape();
+    profile.moveTo(0.03, 0.94);
+    profile.bezierCurveTo(0.58, 1.17, 1.01, 1.86, 0.44, 2.44);
+    profile.lineTo(0.16, 2.44);
+    profile.bezierCurveTo(0.64, 1.93, 0.32, 1.5, -0.14, 1.1);
+    profile.closePath();
+    const vane = new THREE.ExtrudeGeometry(profile, { depth: 0.12, bevelEnabled: true, bevelSize: 0.027, bevelThickness: 0.028, bevelSegments: 1, curveSegments: 9, steps: 1 });
+
+    for (let index = 0; index < 28; index++) {
+      const angle = index / 28 * Math.PI * 2;
+      const marking = new THREE.Group();
+      marking.rotation.z = angle;
+      aperture.add(marking);
+      const major = index % 7 === 0;
+      box(marking, 0, 2.91, 0.315, major ? 0.09 : 0.045, major ? 0.28 : 0.10, 0.032, major ? materials.beam : materials.darkMetal);
+      if (index % 2 === 0) {
+        const fan = mesh(rotor, vane, index % 4 === 0 ? materials.copper : materials.metal, 0, 0, -0.17);
+        fan.rotation.z = angle;
+      }
+      if (major) {
+        box(marking, 0, 3.31, -0.06, 0.23, 0.22, 0.88, materials.darkMetal);
+        box(marking, 0, 3.43, 0.05, 0.10, 0.03, 0.36, materials.copper);
+      }
     }
-    ring(rotor, 0, 0, 0.1, 1.89, 0.048, materials.silver, Math.PI * 1.48);
-    ring(rotor, 0, 0, 0.17, 1.39, 0.052, materials.copper, Math.PI * 1.65).rotation.z = 1.2;
-    spin(rotor, 0.12, 'z', 0.34);
-    const core = globe(aperture, 0, 0, 0.22, 0.91, materials.ceramic);
-    spin(core, 0.31, 'y');
-    ring(aperture, 0, 0, 0.52, 1.19, 0.041, materials.beam).rotation.y = 0.52;
-    const orbit = ring(aperture, 0, 0, 0.18, 1.5, 0.034, materials.blue, 4.95);
-    orbit.rotation.x = 0.88;
-    spin(orbit, -0.45, 'z');
+    ring(rotor, 0, 0, 0.22, 1.83, 0.039, materials.silver, 1.42).rotation.z = -0.64;
+    ring(rotor, 0, 0, 0.33, 1.36, 0.045, materials.copper, 3.33).rotation.z = 1.4;
+    spin(rotor, 0.29, 'z', 0.34);
+    const core = mesh(aperture, new THREE.IcosahedronGeometry(0.52, 0), materials.core, 0, 0, 0.30);
+    spin(core, 0.48, 'y');
+    const shell = globe(aperture, 0, 0, 0.30, 0.78, materials.lens);
+    shell.raycast = () => {};
+    const glow = new THREE.Sprite(amberGlow);
+    glow.position.set(0, 0, 0.88);
+    glow.scale.set(4.5, 4.5, 1);
+    glow.raycast = () => {};
+    aperture.add(glow);
+    ring(aperture, 0, 0, 0.29, 0.84, 0.04, materials.copper).rotation.y = 0.51;
+    const orbit = ring(aperture, 0, 0, 0.31, 1.14, 0.024, materials.blue, 2.9);
+    orbit.rotation.set(0.78, 0.50, 0.1);
+    spin(orbit, -0.48, 'z');
     for (const side of [-1, 1]) {
       rod(parent, vector(side * 3.87, floor + 0.66, 1.45), vector(side * 2.78, -0.03, 0.03), 0.19, materials.metal);
       rod(parent, vector(side * 3.15, floor + 0.64, -1.45), vector(side * 2.3, 0.03, -0.51), 0.14, materials.copper);
@@ -201,24 +315,37 @@ export function createJourney(canvas: HTMLCanvasElement) {
     parent.add(hub);
     box(hub, 0, 1.0, -0.3, 2.26, 4.48, 1.24, materials.metal);
     box(hub, 0, 1.0, 0.36, 1.93, 4.24, 0.10, materials.panel);
+    box(hub, 0, 3.23, -0.28, 2.11, 0.12, 1.37, materials.copper);
+    box(hub, 0, 1.03, -1.08, 2.24, 4.22, 0.32, materials.darkMetal);
+    for (const flange of [-1, 1]) {
+      box(hub, flange * 0.98, 1.00, 0.44, 0.07, 4.22, 0.21, materials.silver);
+      box(hub, flange * 0.87, 2.31, 0.55, 0.037, 1.14, 0.07, materials.blue);
+    }
     for (let level = 0; level < 6; level++) {
       const y = -0.56 + level * 0.62;
       box(hub, 0, y, 0.5, 1.56, 0.42, 0.23, materials.darkMetal);
       box(hub, -0.31, y, 0.63, 0.65, 0.05, 0.025, materials.beam);
       box(hub, 0.51, y, 0.64, 0.16, 0.08, 0.025, materials.blue);
+      for (let vent = 0; vent < 5; vent++) {
+        box(hub, -0.53 + vent * 0.23, y + 0.13, 0.64, 0.11, 0.023, 0.04, materials.metal);
+      }
     }
     for (const side of [-1, 1]) {
       for (let level = 0; level < 4; level++) {
         const y = -1.46 + level * 1.14;
         const x = side * (2.2 + level * 0.28);
         box(parent, x, y, -0.61 + side * 0.15, 1.55, 0.68, 1.90, materials.metal);
+        box(parent, x, y + 0.32, -0.57 + side * 0.15, 1.23, 0.06, 1.99, level % 2 ? materials.copper : materials.panel);
+        box(parent, x + side * 0.29, y - 0.32, -0.82, 0.61, 0.2, 2.43, materials.darkMetal);
         box(parent, x, y, 0.43 + side * 0.15, 1.32, 0.48, 0.07, materials.darkMetal);
         box(parent, x - 0.11, y, 0.49 + side * 0.15, 0.67, 0.048, 0.028, level % 3 === 1 ? materials.blue : materials.beam);
         tube(parent, [vector(side * 0.66, y + 0.35, 0.22), vector(side * 1.35, y + 0.23, 1.76), vector(x, y + 0.31, 1.43), vector(x, y, 0.42)], 0.055, materials.copper);
       }
-      rod(parent, vector(side * 3.88, floor + 0.67, -0.86), vector(side * 3.88, 3.05, -0.86), 0.09, materials.silver);
+      rod(parent, vector(side * 3.88, floor + 0.67, -1.18), vector(side * 3.88, 3.11, -1.18), 0.14, materials.silver);
+      rod(parent, vector(side * 2.33, floor + 0.67, -1.51), vector(side * 3.88, 3.11, -1.18), 0.13, materials.metal);
+      box(parent, side * 3.88, 3.12, -1.18, 0.30, 0.09, 0.39, materials.copper);
     }
-    ring(parent, 0, 2.67, 0.32, 0.63, 0.035, materials.blue);
+    box(hub, 0, 3.04, 0.49, 0.58, 0.044, 0.028, materials.beam);
   }
 
   function evidence(parent: THREE.Group) {
@@ -257,31 +384,42 @@ export function createJourney(canvas: HTMLCanvasElement) {
 
   function archive(parent: THREE.Group) {
     base(parent, 9.8, 7.4);
-    const columns = [-3.05, -1.58, 0, 1.58, 3.05];
+    const columns = [-3.37, -1.82, 0, 1.82, 3.37];
     columns.forEach((x, column) => {
-      const depth = -1.6 + Math.abs(x) * 0.55;
-      const height = 4.9 - Math.abs(x) * 0.13;
+      const depth = -2.03 + Math.abs(x) * 0.65 + (column % 2) * 0.32;
+      const height = 5.80 - Math.abs(x) * 0.51;
       const terminal = new THREE.Group();
       terminal.position.set(x, -2.14, depth);
-      terminal.rotation.y = -x * 0.09;
+      terminal.rotation.y = -x * 0.13;
       parent.add(terminal);
       box(terminal, 0, height / 2, 0, 1.20, height, 1.19, materials.darkMetal);
-      for (let level = 0; level < 9; level++) {
+      box(terminal, 0, height - 0.08, 0, 1.31, 0.17, 1.43, materials.copper);
+      box(terminal, 0, height - 0.10, 0.74, 0.82, 0.044, 0.043, materials.blue);
+      const rows = Math.floor(height / 0.48) - 1;
+      for (let level = 0; level < rows; level++) {
         const y = 0.37 + level * 0.49;
         box(terminal, 0, y, 0.58, 1.10, 0.34, 0.36, materials.metal);
         for (let bar = 0; bar < 5; bar++) {
           box(terminal, -0.37 + bar * 0.19, y, 0.78, 0.078, 0.16 + ((level + bar + column) % 3) * 0.035, 0.075, (column + level * 2 + bar) % 7 === 0 ? materials.beam : materials.silver);
         }
       }
+      tube(parent, [
+        vector(x, height - 2.14, depth), vector(x * 1.01, height - 1.96, depth - 1.2),
+        vector(x * 0.72, -1.27, -3.01), vector(x * 0.44, -1.41, -1.75),
+      ], 0.045, materials.copper);
     });
-    const node = globe(parent, 0, 1.35, 2.04, 0.79, materials.ceramic);
-    spin(node, 0.32, 'y');
-    const loop = ring(parent, 0, 1.35, 2.10, 1.31, 0.048, materials.beam, 5.6);
-    spin(loop, 0.24, 'z');
-    ring(parent, 0, 1.35, 2.06, 1.06, 0.025, materials.blue).rotation.y = 0.45;
-    for (const side of [-1, 1]) {
-      tube(parent, [vector(0, 1.35, 2.04), vector(side * 1.8, 1.64, 2.5), vector(side * 2.62, 2.7, 1.0), vector(side * 3.03, 2.10, 0.53)], 0.034, materials.copper);
+    const reader = new THREE.Group();
+    reader.position.set(0, -0.48, 1.62);
+    reader.rotation.set(-0.25, -0.15, 0);
+    parent.add(reader);
+    box(reader, 0, 0.12, 0, 2.31, 1.08, 0.46, materials.metal);
+    box(reader, 0, 0.12, 0.26, 2.01, 0.84, 0.09, materials.darkMetal);
+    box(reader, 0, 0.12, 0.32, 1.56, 0.043, 0.039, materials.beam);
+    for (let page = 0; page < 5; page++) {
+      box(reader, -0.74 + page * 0.19, 0.34, 0.32, 0.10, 0.095, 0.038, page === 0 ? materials.blue : materials.silver);
     }
+    rod(parent, vector(0, -2.13, 1.12), vector(0, -0.44, 1.58), 0.14, materials.metal);
+    tube(parent, [vector(0, -0.48, 1.62), vector(0.54, -1.45, 1.01), vector(0.52, -1.99, -0.28), vector(0.36, -1.57, -1.62)], 0.062, materials.copper);
   }
 
   function marketplace(parent: THREE.Group) {
@@ -398,6 +536,7 @@ export function createJourney(canvas: HTMLCanvasElement) {
     const portraitAim = -3.55 - 2.7 * (1 - introScale) * Math.max(0, 1 - progress);
     aim.set(portrait ? 0 : x - 0.62, portrait ? portraitAim : 0.65, z);
     camera.lookAt(aim);
+    bounce.position.set(3.4, 0.55, z + 3.8);
     stations.forEach((station, i) => { station.visible = i >= from - 1 && i <= to + 1; });
     const animationTime = clockSeconds + progress * 3;
     for (const motion of motions) {
@@ -412,7 +551,7 @@ export function createJourney(canvas: HTMLCanvasElement) {
     if (!width || !height) return;
     const aspect = width / height;
     portrait = aspect < 0.91;
-    introScale = portrait ? THREE.MathUtils.clamp(0.83 + (height - 640) / 750, 0.82, 1) : 1;
+    introScale = portrait ? THREE.MathUtils.clamp(0.74 + (height - 640) / 700, 0.72, 1) : 1;
     intro.scale.setScalar(introScale);
     intro.position.y = floor * (1 - introScale);
     camera.aspect = aspect;
@@ -437,8 +576,15 @@ export function createJourney(canvas: HTMLCanvasElement) {
     materials.floor.color.setHex(p.floor);
     fog.color.set(p.haze);
     hemisphere.color.setHex(p.sky);
-    hemisphere.intensity = theme === 'dark' ? 2.2 : 2.65;
-    keyLight.intensity = theme === 'dark' ? 2.65 : 2.05;
+    const isDark = theme === 'dark';
+    hemisphere.intensity = isDark ? 1.3 : 2.1;
+    keyLight.intensity = isDark ? 2.8 : 2.3;
+    rim.intensity = isDark ? 3.4 : 1.7;
+    bounce.intensity = isDark ? 85 : 48;
+    scene.environmentIntensity = isDark ? 0.44 : 0.62;
+    amberGlow.opacity = isDark ? 0.7 : 0.37;
+    atmosphere.opacity = isDark ? 0.20 : 0.33;
+    groundShade.opacity = isDark ? 0.78 : 0.53;
     const context = backdropCanvas.getContext('2d');
     if (context) {
       const size = backdropCanvas.width;
@@ -448,8 +594,8 @@ export function createJourney(canvas: HTMLCanvasElement) {
       gradient.addColorStop(1, p.haze);
       context.fillStyle = gradient;
       context.fillRect(0, 0, size, size);
-      const highlight = context.createRadialGradient(size * 0.75, size * 0.46, 3, size * 0.75, size * 0.46, size * 0.65);
-      highlight.addColorStop(0, theme === 'dark' ? 'rgba(174, 103, 61, 0.23)' : 'rgba(254, 244, 215, 0.64)');
+      const highlight = context.createRadialGradient(size * 0.76, size * 0.58, 4, size * 0.76, size * 0.58, size * 0.62);
+      highlight.addColorStop(0, theme === 'dark' ? 'rgba(211, 131, 76, 0.31)' : 'rgba(254, 244, 215, 0.64)');
       highlight.addColorStop(1, 'rgba(145, 109, 88, 0)');
       context.fillStyle = highlight;
       context.fillRect(0, 0, size, size);
