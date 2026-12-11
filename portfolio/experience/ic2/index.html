@@ -42,7 +42,7 @@
     <section class="career-contributions" aria-labelledby="contributions-heading">
       <h2 id="contributions-heading">What I built</h2>
       <div>
-        <section class="career-entry"><h3>Typed tools for agents</h3><p>I built a Python MCP server with 17 typed tools across three categories. One queries crop-risk data, another filters by district, and the third stores and retrieves generated insights. I added a shared Oracle Database connection pool and deployed the server to a development Oracle Kubernetes Engine environment.</p></section>
+        <section class="career-entry"><h3>Typed tools for agents</h3><p>I built a Python MCP server with 17 typed tools across three categories. Twelve query crop risk and satellite evidence, one retrieves agronomy guidance, and four store or retrieve insights and artifacts. I added a shared Oracle Database connection pool and deployed the server to a development Oracle Kubernetes Engine environment.</p></section>
         <section class="career-entry"><h3>Persistence and telemetry</h3><p>I built a separate FastAPI service for persisting agent outputs. I added structured logs and OpenTelemetry instrumentation so requests could be investigated across services. The OKE logging DaemonSet forwards application logs to OCI Logging.</p></section>
         <section class="career-entry"><h3>Service boundaries</h3><p>The MCP server exposes typed operations for agent clients. Keeping the persistence layer behind its own API gives other clients a way to store and retrieve insights independently of the agent interface.</p></section>
       </div>

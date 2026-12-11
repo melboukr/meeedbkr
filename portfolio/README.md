@@ -23,4 +23,4 @@ The `experience/` directory holds the Oracle career overview and the three role 
 
 Relay is a procedural 3D robot that accompanies the visitor and comments on each project as it comes into view. Native scrolling holds the camera at an installation for its story, then moves it into the next space. All project details stay in the document and work on direct links.
 
-The 3D world and Relay share one canvas. The journey follows the device or the theme saved from the Experience pages. With WebGL disabled, the full story uses a static background and guide icon. Reduced-motion mode cuts between stops and holds the companion still.
+The 3D world and Relay share one canvas. The journey opens in dark mode and honors the theme saved from the Experience pages. With WebGL disabled, the full story uses a static background and guide icon. Reduced-motion mode cuts between stops and holds the companion still.

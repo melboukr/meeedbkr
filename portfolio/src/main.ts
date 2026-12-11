@@ -15,12 +15,12 @@ const relayCopy = document.querySelector<HTMLElement>('.relay-copy')!;
 const relayMessage = document.querySelector<HTMLElement>('#relay-message')!;
 const routeGuidance: Record<string, string> = {
   start: 'I’m Relay. Follow the route to see how the systems were built.',
-  mcp: 'Seventeen typed tools let agents query data and save insights.',
+  mcp: 'Seventeen tools share one interface. The application can ask for a brief by date.',
   evidence: 'A separate evaluator checks each insight against its evidence.',
   retrieval: 'This archive combines keyword search with vector retrieval.',
-  marketplace: 'Public order data powers a delivery-risk model and dashboard.',
+  marketplace: 'Follow an order from the risk ranking back to the evidence behind it.',
   agents: 'A fake model makes it possible to test all five agent workflows offline.',
-  taxi: 'This pipeline can replay a failed batch without duplicating warehouse records.',
+  taxi: 'Replaying January preserved both the row count and the original load timestamp.',
   end: 'That’s the last stop. You’ll find Mohammed’s work and profiles below.',
 };
 

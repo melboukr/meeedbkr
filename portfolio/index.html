@@ -36,7 +36,7 @@
       <div class="chapter-copy">
         <p class="chapter-meta"><span>Software Engineer II</span><span aria-hidden="true"></span>Oracle</p>
         <h1 id="hero-title">I teach the<br>machine<br><em>to listen.</em></h1>
-        <p class="description">I build AI agents and the Python services behind them, from the tools they call to the checks that verify their answers.</p>
+        <p class="description">At Oracle, I build agents that explain what satellites see in a field. When an answer looks wrong, I trace it back to the measurement and the tool call.</p>
         <p class="scroll-cue"><span aria-hidden="true">↓</span> Scroll to explore</p>
       </div>
     </section>
@@ -46,15 +46,20 @@
         <div class="chapter-copy">
         <p class="chapter-meta"><span>Tool Foundry</span><span aria-hidden="true"></span>Work · Oracle · 2026</p>
         <h2 id="mcp-title">MCP server and persistence</h2>
-        <p class="description">Typed tools for retrieving data and saving complete agent outputs.</p>
+        <p class="description">How do I retrieve the exact brief an agent published on Tuesday, even after the data changes?</p>
         </div>
       </div>
       <div class="project-story case-content">
+        <figure class="tool-register">
+          <figcaption><strong>17</strong> typed MCP tools</figcaption>
+          <div class="tool-strip" aria-hidden="true"><i></i><i></i><i></i></div>
+          <ul><li><b>12</b> Crop risk &amp; satellite</li><li><b>1</b> Agronomy lookup</li><li><b>4</b> Insight &amp; artifact storage</li></ul>
+        </figure>
         <dl>
               <dt>Problem</dt><dd>Agents needed a consistent way to query evidence. The application also needed to retrieve exactly what a brief contained on a given date.</dd>
-              <dt>My contribution</dt><dd>I built a Python MCP server with 17 typed tools for querying data, filtering by district, and storing and retrieving insights, added shared Oracle Database connection pooling, and deployed the tool server to development OKE. I also built the separate FastAPI persistence service and added structured logs and OpenTelemetry instrumentation. The OKE logging DaemonSet forwards application logs to OCI Logging.</dd>
+              <dt>My contribution</dt><dd>I built the Python MCP server, wrapped query templates from the data team, and shared an Oracle Database connection pool across requests. I deployed the server to development OKE. I also built the separate FastAPI persistence service and added structured logs and OpenTelemetry instrumentation. The OKE logging DaemonSet forwards application logs to OCI Logging.</dd>
               <dt>Design decision</dt><dd>I kept one tool contract for two storage paths. I validate a brief before atomically replacing its dated snapshot and retain the submitted JSON.</dd>
-              <dt>Verified</dt><dd>Live tool calls passed development acceptance checks. The persistence service was merged separately.</dd>
+              <dt>Verified</dt><dd>The development acceptance run passed 23 sequential MCP calls and 23 consistency checks. The separate persistence service was merged.</dd>
             </dl>
             <p class="stack">Python · MCP · FastAPI · Pydantic · Oracle Database · OKE · OpenTelemetry</p>
       </div>
@@ -64,7 +69,7 @@
         <div class="chapter-copy">
         <p class="chapter-meta"><span>Evidence Array</span><span aria-hidden="true"></span>Work · Oracle · 2026</p>
         <h2 id="evidence-title">Evidence-grounded AI agent</h2>
-        <p class="description">A reasoning workflow that checks whether its conclusions follow from the data.</p>
+        <p class="description">A satellite flags an unusual field. Is there enough evidence to say why?</p>
         </div>
       </div>
       <div class="project-story case-content">
@@ -82,7 +87,7 @@
         <div class="chapter-copy">
         <p class="chapter-meta"><span>Retrieval Archive</span><span aria-hidden="true"></span>Work · Oracle · 2025</p>
         <h2 id="retrieval-title">Enterprise retrieval assistant</h2>
-        <p class="description">Multi-agent search across text, tables, code, and structured records.</p>
+        <p class="description">An engineer asks one question. The answer might be in a paragraph, a table, or a code sample.</p>
         </div>
       </div>
       <div class="project-story case-content">
@@ -100,15 +105,20 @@
         <div class="chapter-copy">
         <p class="chapter-meta"><span>Dispatch Grid</span><span aria-hidden="true"></span>Personal · Public data</p>
         <h2 id="marketplace-title">Marketplace Operations Copilot</h2>
-        <p class="description">Delivery-risk ranking, demand forecasts, and cited answers in one dashboard.</p>
+        <p class="description">An analyst has time to check 50 orders today. Which ones should go to the front of the queue?</p>
         </div>
       </div>
       <div class="project-story case-content">
+        <figure class="ranking-result">
+          <figcaption>Precision among the 50 orders flagged each day</figcaption>
+          <div><span>CatBoost</span><b>54.6%</b><meter min="0" max="100" value="54.6" aria-label="CatBoost precision, percent"></meter></div>
+          <div><span>Deadline rule</span><b>47.6%</b><meter min="0" max="100" value="47.6" aria-label="Deadline rule precision, percent"></meter></div>
+        </figure>
         <dl>
               <dt>Problem</dt><dd>An operations analyst needs to prioritize late orders and trace a forecast or answer back to the underlying data.</dd>
               <dt>My contribution</dt><dd>I built the local flow from public Olist records through Airflow, Parquet, model training and evaluation, and a FastAPI and React dashboard.</dd>
               <dt>Design decision</dt><dd>I publish rankings, forecasts, metrics, and narration in one PostgreSQL transaction so the dashboard and chat refer to the same snapshot.</dd>
-              <dt>Verified</dt><dd>A documented local run processed 99,441 orders. On the frozen test set, daily precision at 50 was 54.6% for CatBoost and 47.6% for a deadline-rule baseline.</dd>
+              <dt>Verified</dt><dd>A documented local run processed 99,441 orders. I evaluated the ranking on a frozen test set, using the deadline rule as the baseline.</dd>
             </dl>
             <p class="stack">Airflow · Parquet · CatBoost · MLflow · PostgreSQL · FastAPI · React</p>
       </div>
@@ -118,7 +128,7 @@
         <div class="chapter-copy">
         <p class="chapter-meta"><span>Agent Workshop</span><span aria-hidden="true"></span>Personal · Reference implementations</p>
         <h2 id="agents-title">Agentic Python Projects</h2>
-        <p class="description">Five small agents with explicit tool contracts and offline tests.</p>
+        <p class="description">How can I tell whether the workflow broke or the model gave a different answer?</p>
         </div>
       </div>
       <div class="project-story case-content">
@@ -136,7 +146,7 @@
         <div class="chapter-copy">
         <p class="chapter-meta"><span>Data Line</span><span aria-hidden="true"></span>Personal · Public data</p>
         <h2 id="taxi-title">NYC Taxi Data Engineering Lab</h2>
-        <p class="description">A replayable batch pipeline from raw trip files to warehouse facts.</p>
+        <p class="description">January is already in the warehouse. What happens if I run it again?</p>
         </div>
       </div>
       <div class="project-story case-content">
