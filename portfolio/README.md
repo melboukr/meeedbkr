@@ -1,6 +1,6 @@
 # Portfolio
 
-This GitHub Pages portfolio uses Vite, TypeScript, and Three.js. A full-screen 3D world follows native scrolling through an introduction and six project stops. The chapters, case studies, and direct links live in HTML. Visitors can navigate with the arrow keys, on-screen controls, or Projects index.
+This GitHub Pages portfolio uses Vite, TypeScript, and Three.js. A full-screen 3D world follows native scrolling through an introduction, six project stops, and a departure with public profile links. The chapters, case studies, and direct links live in HTML. Visitors can navigate with the arrow keys, on-screen controls, or Projects index.
 
 Use Node.js 24 from this directory.
 
@@ -16,3 +16,5 @@ The production path is `/meeedbkr/`. Open that path when previewing the build. T
 Keep chapter IDs stable for shared links. The order of chapters in `index.html` matches the order of camera stops in the Three.js scene. Check the journey at 360 px and 390 px, including touch scrolling, keyboard navigation, both themes, reduced motion, and a browser with WebGL disabled. Keep project descriptions suitable for a public audience.
 
 Space Grotesk and Instrument Serif are served locally from `public/fonts/`. Each font’s Open Font License is included alongside it.
+
+The `experience/` directory holds the Oracle career overview and the three role pages. Each route is listed as an HTML input in `vite.config.ts` so it works as a direct link on GitHub Pages.

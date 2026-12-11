@@ -496,8 +496,78 @@ export function createJourney(canvas: HTMLCanvasElement) {
     }
   }
 
+  function exitBeacon(parent: THREE.Group) {
+    base(parent, 10.9, 8.65);
+    const threshold = new THREE.Group();
+    threshold.rotation.y = -0.14;
+    threshold.position.z = -0.58;
+    parent.add(threshold);
+
+    const profile = new THREE.Shape();
+    profile.moveTo(0.99, 0);
+    profile.lineTo(3.82, 0);
+    profile.lineTo(3.11, 4.96);
+    profile.lineTo(2.25, 6.09);
+    profile.lineTo(1.24, 6.61);
+    profile.lineTo(0.94, 6.40);
+    profile.lineTo(0.69, 4.01);
+    profile.lineTo(0.84, 2.27);
+    profile.closePath();
+    const baffle = new THREE.ExtrudeGeometry(profile, {
+      depth: 0.71, bevelEnabled: true, bevelSize: 0.084, bevelThickness: 0.12,
+      bevelSegments: 2, curveSegments: 1, steps: 1,
+    });
+
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Group();
+      wing.rotation.y = side * 0.16;
+      wing.position.set(side * 0.08, floor + 0.66, side === 1 ? -0.65 : 0.16);
+      wing.scale.set(side, side === 1 ? 1.03 : 0.90, 1);
+      threshold.add(wing);
+      mesh(wing, baffle, materials.metal, 0, 0, -0.61);
+      const shell = mesh(wing, baffle, materials.panel, 0.30, 0.05, -1.16);
+      shell.scale.set(1.024, 1, 0.51);
+      const guide = [vector(1.05, 0.31, 0.13), vector(0.89, 2.26, 0.13), vector(0.74, 4.02, 0.13), vector(0.99, 6.36, 0.13)];
+      for (let segment = 0; segment < guide.length - 1; segment++) {
+        rod(wing, guide[segment], guide[segment + 1], 0.028, materials.beam);
+      }
+      rod(wing, vector(1.24, 6.62, -0.54), vector(2.23, 6.11, -0.54), 0.052, materials.copper);
+      rod(wing, vector(2.23, 6.11, -0.54), vector(3.17, 4.94, -0.54), 0.052, materials.copper);
+      for (let vent = 0; vent < 8; vent++) {
+        const y = 1.34 + vent * 0.37;
+        const fin = box(wing, 2.22, y, 0.145, 1.31 - vent * 0.047, 0.098, 0.10, vent === 6 ? materials.copper : materials.darkMetal);
+        fin.rotation.z = 0.19;
+      }
+      box(wing, 2.70, 0.30, 0.61, 1.80, 0.57, 1.98, materials.darkMetal);
+      box(wing, 2.71, 0.46, 1.61, 0.89, 0.036, 0.05, materials.blue);
+    }
+
+    const horizon = mesh(threshold, plane, atmosphere, 0, 1.54, -4.35);
+    horizon.scale.set(6.8, 4.2, 1);
+    horizon.raycast = () => {};
+    const glow = new THREE.Sprite(amberGlow);
+    glow.position.set(0.14, 1.52, -3.99);
+    glow.scale.set(3.18, 3.18, 1);
+    glow.raycast = () => {};
+    threshold.add(glow);
+    const sun = globe(threshold, 0.14, 1.52, -4.04, 0.41, materials.core);
+    sun.scale.z = 0.2;
+    spin(sun, 0.18, 'y');
+
+    for (const side of [-1, 1]) {
+      for (let segment = 0; segment < 5; segment++) {
+        const z = -3.46 + segment * 1.54;
+        const x = (0.64 + segment * 0.12) * side;
+        box(threshold, x, floor + 0.74, z, 0.069, 0.032, 1.16, segment === 3 ? materials.beam : materials.copper);
+      }
+    }
+    for (let step = 0; step < 4; step++) {
+      box(threshold, 0, floor + 0.75, 3.22 - step * 0.53, 1.73 - step * 0.19, 0.034, 0.048, materials.silver);
+    }
+  }
+
   const installations: THREE.Group[] = [];
-  const exhibits = [signal, mcp, evidence, archive, marketplace, orchestrator, taxi];
+  const exhibits = [signal, mcp, evidence, archive, marketplace, orchestrator, taxi, exitBeacon];
   exhibits.forEach((create, index) => {
     const station = new THREE.Group();
     station.position.z = -index * spacing;
@@ -518,8 +588,8 @@ export function createJourney(canvas: HTMLCanvasElement) {
   let portrait = false;
   let introScale = 1;
   const aim = new THREE.Vector3();
-  const viewingX = [-3.4, -4.0, -2.8, -3.3, -3.6, -3.1, -3.7];
-  const tilt = [3.85, 3.55, 5.7, 3.44, 5.77, 3.55, 5.40];
+  const viewingX = [-3.4, -4.0, -2.8, -3.3, -3.6, -3.1, -3.7, -3.8];
+  const tilt = [3.85, 3.55, 5.7, 3.44, 5.77, 3.55, 5.40, 3.86];
 
   function render() {
     const from = Math.floor(progress);

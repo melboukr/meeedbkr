@@ -1,0 +1,188 @@
+.career-page {
+  background:
+    radial-gradient(ellipse 50rem 36rem at 94% 2%, color-mix(in srgb, var(--copper) 15%, var(--paper)), transparent 80%),
+    var(--paper);
+}
+.career-header {
+  position: relative;
+  inset: auto;
+  border-bottom: 1px solid var(--line);
+  min-height: 76px;
+}
+.career-header :is(a, button) { min-height: 44px; }
+.career-header [aria-current] { color: var(--copper); }
+.career-shell, .career-footer {
+  width: min(100% - 2 * var(--gutter), 72rem);
+  margin-inline: auto;
+}
+.career-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(17rem, 37vw, 26rem);
+  padding-block: clamp(2.5rem, 8vw, 5.5rem);
+  overflow: hidden;
+}
+.career-hero h1 {
+  max-width: 11ch;
+  font-size: clamp(3rem, 8.1vw, 7.75rem);
+  line-height: .95;
+  letter-spacing: -.075em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.career-lead {
+  max-width: 35rem;
+  margin-block: 1.35rem 0;
+  color: var(--muted);
+  font-size: clamp(1.06rem, 2vw, 1.35rem);
+  text-wrap: pretty;
+}
+.career-eyebrow, .career-date, .career-role-meta, .career-timeline > h2, .career-contributions > h2 {
+  color: var(--muted);
+  font: 600 .72rem/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.career-eyebrow { display: flex; gap: .65rem; align-items: center; margin: 0 0 1rem; }
+.career-eyebrow span { width: .9rem; height: 1px; background: var(--copper); }
+.career-date { color: var(--copper); margin: 1.2rem 0 0; }
+.career-orbit {
+  position: absolute;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  top: 48%;
+  right: 1%;
+  width: min(42vw, 29rem);
+  aspect-ratio: 1;
+  color: var(--copper);
+  opacity: .65;
+  transform: translateY(-50%);
+}
+.career-orbit i {
+  position: absolute;
+  width: 80%;
+  height: 38%;
+  border: 1px solid;
+  border-radius: 50%;
+  box-shadow: 0 1px 17px color-mix(in srgb, var(--copper) 26%, transparent), inset 0 1px 10px color-mix(in srgb, var(--copper) 18%, transparent);
+}
+.career-orbit i:nth-child(1) { transform: rotate(12deg); }
+.career-orbit i:nth-child(2) { transform: rotate(71deg); }
+.career-orbit i:nth-child(3) { transform: rotate(126deg); }
+.career-orbit b {
+  width: 6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 25px currentColor;
+}
+.career-orbit > span {
+  position: absolute;
+  bottom: 9%;
+  right: 3%;
+  font: 600 .66rem/1 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.career-timeline, .career-contributions { border-top: 1px solid var(--line); }
+.career-timeline > h2, .career-contributions > h2 { padding-block: 1rem; }
+.career-timeline ol, .career-other ul { margin: 0; padding: 0; list-style: none; }
+.career-timeline ol {
+  position: relative;
+  padding-inline-start: 1.375rem;
+  border-inline-start: 1px solid var(--line);
+}
+.career-timeline li { position: relative; }
+.career-timeline li::before {
+  position: absolute;
+  content: '';
+  top: 1.35rem;
+  left: calc(-1.375rem - 4px);
+  width: 7px;
+  height: 7px;
+  background: var(--copper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--paper);
+}
+.career-role {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .3rem 1rem;
+  min-height: 108px;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.career-role-meta { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .8rem; }
+.career-role-tag, .career-role:hover h3, .career-arrow, .career-other a span, .career-footer a span { color: var(--copper); }
+.career-role h3 { font-size: clamp(1.25rem, 3vw, 2.35rem); line-height: 1.15; letter-spacing: -.045em; }
+.career-role p, .career-other p { margin: .3rem 0 0; color: var(--muted); }
+.career-arrow {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.career-role:hover .career-arrow { border-color: var(--copper); }
+.career-other {
+  display: grid;
+  gap: 1rem 2rem;
+  border-top: 1px solid var(--line);
+  padding-block: 1.4rem;
+  margin-block: clamp(2.5rem, 6vw, 5rem) 0;
+}
+.career-other :is(h2, h3) { font-size: clamp(1.2rem, 3vw, 1.7rem); letter-spacing: -.035em; }
+.career-other a, .career-footer a {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 44px;
+  text-decoration: none;
+  font-weight: 650;
+}
+.career-other a:hover, .career-footer a:hover, .career-back:hover { color: var(--copper); }
+.career-other li + li { border-top: 1px solid var(--line); }
+.career-role-nav { margin-block-start: 1.5rem; }
+.career-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-weight: 650;
+  text-decoration: none;
+}
+.career-back + .career-hero { padding-top: clamp(1.5rem, 5vw, 4rem); }
+.career-entry { border-bottom: 1px solid var(--line); padding-block: 1.1rem; }
+.career-entry h3 { font-size: clamp(1.15rem, 2.4vw, 1.6rem); letter-spacing: -.035em; }
+.career-entry p { max-width: 61ch; margin: .45rem 0 0; color: var(--muted); }
+.career-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2rem 1rem;
+  padding-block: 1rem 1.5rem;
+  border-top: 1px solid var(--line);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.career-footer nav { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+@media (min-width: 42rem) {
+  .career-hero-copy { max-width: 76%; }
+  .career-role { grid-template-columns: minmax(8rem, .7fr) minmax(0, 2.4fr) auto; gap: 1.4rem; }
+  .career-role-meta { grid-column: auto; display: grid; }
+  .career-timeline li::before { top: calc(50% - 3px); }
+  .career-other, .career-entry { display: grid; grid-template-columns: minmax(8rem, .8fr) minmax(0, 2fr); gap: 2.5rem; }
+  .career-entry p { margin: 0; }
+}
+@media (max-width: 41.99rem) {
+  .career-orbit { opacity: .22; right: -4%; width: min(49vw, 15rem); }
+  .career-orbit > span { display: none; }
+}

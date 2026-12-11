@@ -1,22 +1,22 @@
 import type { createJourney } from './journey';
+import { setupTheme, type Theme } from './theme';
 
-type Theme = 'dark' | 'light';
 type Journey = ReturnType<typeof createJourney>;
 const root = document.documentElement;
-const themePreference = window.matchMedia('(prefers-color-scheme: light)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const themeButton = document.querySelector<HTMLButtonElement>('#theme-toggle')!;
-const themeIcon = themeButton.querySelector('span')!;
-const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
 const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
 const world = document.querySelector('.world')!;
 const chapters = Array.from(document.querySelectorAll<HTMLElement>('.chapter'));
 const hud = document.querySelector<HTMLElement>('.journey-hud')!;
 const hudNumber = document.querySelector<HTMLElement>('#hud-number')!;
+const hudCount = document.querySelector<HTMLElement>('#hud-count')!;
 const hudStation = document.querySelector<HTMLElement>('#hud-station')!;
 const hudGuide = document.querySelector<HTMLElement>('#hud-guide')!;
 const previous = document.querySelector<HTMLButtonElement>('#previous-stop')!;
 const next = document.querySelector<HTMLButtonElement>('#next-stop')!;
+const lastStop = chapters.length - 1;
+hud.style.setProperty('--stops', String(chapters.length));
+hudCount.textContent = ' / ' + String(chapters.length).padStart(2, '0');
 const panel = document.querySelector<HTMLDialogElement>('#panel')!;
 const panelBody = document.querySelector<HTMLElement>('#panel-body')!;
 const closePanel = document.querySelector<HTMLButtonElement>('#close-panel')!;
@@ -40,7 +40,7 @@ let travel: {
 function updateControls() {
   const destination = travel?.index ?? activeStop;
   previous.setAttribute('aria-disabled', String(destination <= 0));
-  next.setAttribute('aria-disabled', String(destination === chapters.length - 1));
+  next.setAttribute('aria-disabled', String(destination === lastStop));
 }
 
 function stopTravel() {
@@ -50,31 +50,17 @@ function stopTravel() {
   updateControls();
 }
 
-
-function updateTheme() {
-  theme = root.dataset.theme === 'light' || (!root.dataset.theme && themePreference.matches) ? 'light' : 'dark';
-  themeButton.setAttribute('aria-pressed', String(theme === 'light'));
-  themeIcon.textContent = theme === 'light' ? '☾' : '☼';
-  themeColor.content = theme === 'light' ? '#eee7dc' : '#111413';
-  journey?.setTheme(theme);
-}
-
-themeButton.hidden = false;
-themeButton.addEventListener('click', () => {
-  root.dataset.theme = theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('observatory-theme', root.dataset.theme); } catch {}
-  updateTheme();
+setupTheme((preference) => {
+  theme = preference;
+  journey?.setTheme(preference);
 });
-themePreference.addEventListener('change', updateTheme);
-updateTheme();
 
 function measureScroll() {
   frame = 0;
   const position = Math.max(0, window.scrollY);
   const upcoming = chapters.findIndex((chapter) => chapter.offsetTop > position);
-  const last = chapters.length - 1;
   if (upcoming < 1) {
-    progress = upcoming === -1 ? last : 0;
+    progress = upcoming === -1 ? lastStop : 0;
   } else {
     const start = chapters[upcoming - 1].offsetTop;
     const end = chapters[upcoming].offsetTop;
@@ -87,9 +73,9 @@ function measureScroll() {
   activeStop = station;
   world.setAttribute('data-station', chapters[station].id);
   document.body.classList.remove('over-installation');
-  hudNumber.textContent = String(station).padStart(2, '0');
+  hudNumber.textContent = String(station + 1).padStart(2, '0');
   hudStation.textContent = chapters[station].dataset.station ?? '';
-  hudGuide.textContent = station && journey ? 'Select a structure to inspect' : 'Scroll to travel';
+  hudGuide.textContent = station === lastStop ? 'End of the route' : station && journey ? 'Select a structure to inspect' : 'Scroll to travel';
   updateControls();
 }
 
@@ -177,7 +163,7 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))
 }
 
 function overInstallation(event: MouseEvent) {
-  return Boolean(!panel.open && event.target instanceof Element
+  return Boolean(activeStop < lastStop && !panel.open && event.target instanceof Element
     && !event.target.closest('.chapter-copy, .site-header, .journey-hud, dialog, .skip-link')
     && journey?.hitsInstallation(event.clientX, event.clientY));
 }
@@ -251,7 +237,7 @@ canvas.addEventListener('webglcontextlost', () => {
   journey = undefined;
   canvas.hidden = true;
   world.classList.remove('is-rendered');
-  hudGuide.textContent = 'Scroll to travel';
+  hudGuide.textContent = activeStop === lastStop ? 'End of the route' : 'Scroll to travel';
 });
 
 const debug = window as Window & {
@@ -287,7 +273,7 @@ void import('./journey').then(({ createJourney }) => {
     journey.setTheme(theme);
     journey.setProgress(reducedMotion.matches ? activeStop : progress);
     journey.advanceTime(16);
-    if (activeStop > 0) hudGuide.textContent = 'Select a structure to inspect';
+    if (activeStop > 0 && activeStop < lastStop) hudGuide.textContent = 'Select a structure to inspect';
     world.classList.add('is-rendered');
   } catch {
     canvas.hidden = true;
