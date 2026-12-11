@@ -1,15 +1,13 @@
-import { renderFallback } from './fallback.mjs';
-
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
-const external = (value) => {
+const webUrl = (value) => {
   const url = new URL(value);
   if (!['https:', 'http:'].includes(url.protocol)) throw new TypeError(`Unsupported URL: ${value}`);
-  return escape(url.href);
+  return url.href;
 };
+const external = (value) => escape(webUrl(value));
 const arrow = (symbol = '↗') => `<span aria-hidden="true">${symbol}</span>`;
 const wordmarkSymbol = '<span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>';
-const number = (value) => String(value).padStart(2, '0');
 
 function wordmark(name) {
   const [firstName, ...lastNames] = name.split(' ');
@@ -18,10 +16,6 @@ function wordmark(name) {
 
 function heading({ lines, emphasis }) {
   return [...lines.map(escape), `<em>${escape(emphasis)}</em>`].join('<br>');
-}
-
-function meta(label, context) {
-  return `<p class="chapter-meta"><span>${escape(label)}</span><span aria-hidden="true"></span>${escape(context)}</p>`;
 }
 
 function documentHead({ title, description, canonical, prefix, home }) {
@@ -38,7 +32,7 @@ function documentHead({ title, description, canonical, prefix, home }) {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   ${home ? '<link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>' : ''}
   <link rel="stylesheet" href="${prefix}src/style.css">
-  <link rel="stylesheet" href="${prefix}src/${home ? 'expedition' : 'experience'}.css">
+  <link rel="stylesheet" href="${prefix}src/${home ? 'capsule' : 'experience'}.css">
   <script>
     try {
       const preference = localStorage.getItem('observatory-theme');
@@ -47,17 +41,6 @@ function documentHead({ title, description, canonical, prefix, home }) {
   </script>
   ${home ? '' : `<script type="module" src="${prefix}src/experience.ts"></script>`}
 </head>`;
-}
-
-function chapterData({ station, guidance, scene, category, exhibit }, index) {
-  return [
-    `data-stop="${index}"`,
-    `data-station="${escape(station)}"`,
-    `data-guidance="${escape(guidance)}"`,
-    scene && `data-scene="${escape(scene)}"`,
-    category && `data-category="${escape(category)}"`,
-    exhibit && `data-exhibit="${escape(JSON.stringify(exhibit))}"`,
-  ].filter(Boolean).join(' ');
 }
 
 function projectExhibit(exhibit) {
@@ -81,36 +64,107 @@ function projectExhibit(exhibit) {
   return '';
 }
 
-function projectChapter(project, index, labels) {
-  const { id, title, description, station, category, context, stack, exhibit, links } = project;
-  const titleId = `${escape(id)}-title`;
-  const categoryLabel = Object.hasOwn(labels.categories, category) ? labels.categories[category] : category;
-  const story = ['problem', 'contribution', 'decision', 'verified'].map((section) =>
-    `<dt>${escape(labels.caseStudy[section])}</dt><dd>${escape(project[section])}</dd>`
-  ).join('\n          ');
-  return `<section class="chapter project-chapter" id="${escape(id)}" aria-labelledby="${titleId}" ${chapterData(project, index + 1)}>
-      ${index === 0 ? '<span id="projects" class="route-anchor" aria-hidden="true"></span>' : ''}
-      <div class="chapter-arrival">
-        <div class="chapter-copy">
-          ${meta(station, [categoryLabel, context].filter(Boolean).join(' · '))}
-          <h2 id="${titleId}">${escape(title)}</h2>
-          <p class="description">${escape(description)}</p>
-        </div>
-      </div>
-      <div class="project-story case-content">
-        ${projectExhibit(exhibit)}
-        <dl>
-          ${story}
-        </dl>
-        <p class="stack">${escape(stack.join(' · '))}</p>
-        ${links?.length ? `<ul class="project-links">${links.map(({ label, url }) => `<li><a href="${external(url)}">${escape(label)} ${arrow()}</a></li>`).join('')}</ul>` : ''}
+function capsuleKicker(text) {
+  return `<p class="capsule-kicker">${escape(text)}</p>`;
+}
+
+function categoryLabel(labels, category) {
+  return Object.hasOwn(labels.categories, category) ? labels.categories[category] : category;
+}
+
+function projectKicker(project, labels) {
+  return [categoryLabel(labels, project.category), project.context].filter(Boolean).join(' · ');
+}
+
+function roleKicker(role) {
+  return [role.employer, role.dates].filter(Boolean).join(' · ');
+}
+
+function capsuleStop(id, html, alias) {
+  return `<section class="capsule-stop" id="${escape(id)}" aria-labelledby="${escape(id)}-title">
+      ${alias ? `<span id="${alias}" class="capsule-anchor" aria-hidden="true"></span>` : ''}
+      <div class="capsule-copy">
+        ${html}
       </div>
     </section>`;
 }
 
-export function renderHome({ profile, projects, experience, journey, labels }) {
-  const { start, end, relay } = journey;
-  const { title: currentTitle, employer } = experience.roles.find(({ id }) => id === profile.currentRole);
+function projectChapter(project, index, labels) {
+  const { id, title, description, stack, exhibit, links } = project;
+  const story = ['problem', 'contribution', 'decision', 'verified'].map((section) =>
+    `<dt>${escape(labels.caseStudy[section])}</dt><dd>${escape(project[section])}</dd>`
+  ).join('\n          ');
+  return capsuleStop(id, `
+        ${capsuleKicker(projectKicker(project, labels))}
+        <h2 id="${escape(id)}-title">${escape(title)}</h2>
+        <p class="capsule-lead">${escape(description)}</p>
+        ${projectExhibit(exhibit)}
+        <dl class="capsule-story">
+          ${story}
+        </dl>
+        <p class="capsule-stack">${escape(stack.join(' · '))}</p>
+        ${links?.length ? `<ul class="capsule-links">${links.map(({ label, url }) => `<li><a href="${external(url)}">${escape(label)} ${arrow()}</a></li>`).join('')}</ul>` : ''}`,
+    index === 0 ? 'projects' : undefined);
+}
+
+function roleChapter(role, index, labels) {
+  const id = `role-${role.id}`;
+  return capsuleStop(id, `
+        ${capsuleKicker(roleKicker(role))}
+        <h2 id="${escape(id)}-title">${escape(role.title)}</h2>
+        <p class="capsule-lead">${escape(role.lead)}</p>
+        <dl class="capsule-story">
+          ${role.contributions.map(({ title, text }) => `<dt>${escape(title)}</dt><dd>${escape(text)}</dd>`).join('\n          ')}
+        </dl>
+        <a class="capsule-role-link" href="./experience/${escape(role.id)}/">${escape(labels.roleDetails)} ${arrow()}</a>`,
+    index === 0 ? 'experience' : undefined);
+}
+
+function capsuleRoute({ profile, projects, experience, journey, labels }, chronologicalRoles) {
+  const { start, end } = journey;
+  const currentRole = experience.roles.find(({ id }) => id === profile.currentRole);
+  const contacts = profile.links.map(({ label, url }) => ({ label, url: webUrl(url) }));
+  return [
+    {
+      id: 'start',
+      scene: start.scene,
+      title: profile.name,
+      caption: start.caption,
+      kicker: journey.title,
+    },
+    ...chronologicalRoles.map((role) => ({
+      id: `role-${role.id}`,
+      scene: role.scene,
+      title: role.title,
+      caption: role.caption ?? role.summary,
+      kicker: roleKicker(role),
+      links: [{ label: labels.roleDetails, url: `./experience/${role.id}/` }],
+    })),
+    ...projects.map((project) => ({
+      id: project.id,
+      scene: project.scene ?? project.exhibit?.scene,
+      title: project.title,
+      caption: project.caption,
+      kicker: projectKicker(project, labels),
+      links: project.links?.map(({ label, url }) => ({ label, url: webUrl(url) })),
+    })),
+    {
+      id: 'end',
+      scene: end.scene,
+      title: [...end.heading.lines, end.heading.emphasis].join(' '),
+      caption: end.caption,
+      kicker: [currentRole.employer, profile.location].join(' · '),
+      links: [{ label: experience.title, url: './experience/' }, ...contacts],
+    },
+  ];
+}
+
+export function renderHome(content) {
+  const { profile, projects, experience, journey, labels } = content;
+  const { start, end } = journey;
+  const currentRole = experience.roles.find(({ id }) => id === profile.currentRole);
+  const chronologicalRoles = experience.roles.toReversed();
+  const route = JSON.stringify(capsuleRoute(content, chronologicalRoles)).replaceAll('<', '\\u003c');
   const head = documentHead({
     title: `${profile.name} · ${journey.title}`,
     description: journey.description,
@@ -120,44 +174,27 @@ export function renderHome({ profile, projects, experience, journey, labels }) {
   });
 
   return `${head}
-<body class="expedition scroll-journey">
-  <a class="skip-link" href="#projects">${escape(labels.skipProjects)}</a>
-  <a class="skip-link skip-end" href="#end">${escape(labels.skipLinks)}</a>
-  <div class="world" aria-hidden="true">
-    ${renderFallback(projects)}
-    <canvas id="world" hidden></canvas>
-    <div class="world-shade"></div>
-  </div>
-  <header class="site-header journey-header">
-    <p class="wordmark">${wordmark(profile.name)}</p>
-    <div class="journey-status" aria-hidden="true"><span id="hud-station">${escape(start.station)}</span><span><b id="hud-number">01</b><span class="hud-slash" id="hud-count"> / ${number(projects.length + 2)}</span></span></div>
-  </header>
-  <main id="journey">
-    <section class="chapter intro" id="start" aria-labelledby="hero-title" ${chapterData(start, 0)}>
-      <div class="chapter-copy">
-        ${meta(currentTitle, employer)}
-        <h1 id="hero-title">${heading(start.heading)}</h1>
-        <p class="description">${escape(start.description)}</p>
-        <p class="scroll-cue">${arrow('↓')} ${escape(labels.scrollCue)}</p>
-      </div>
-    </section>
+<body class="capsule-page">
+  <canvas id="world" aria-hidden="true" hidden></canvas>
+  <main id="journey" class="capsule-track">
+    ${capsuleStop('start', `
+        ${capsuleKicker(journey.title)}
+        <h1 id="start-title">${escape(profile.name)}</h1>
+        <p class="capsule-identity">${escape(currentRole.title)} · ${escape(currentRole.employer)}</p>
+        <p class="capsule-lead">${heading(start.heading)}</p>
+        <p>${escape(start.description)}</p>`)}
+    ${chronologicalRoles.map((role, index) => roleChapter(role, index, labels)).join('\n    ')}
     ${projects.map((project, index) => projectChapter(project, index, labels)).join('\n    ')}
-    <section class="chapter departure" id="end" aria-labelledby="end-title" ${chapterData(end, projects.length + 1)}>
-      <div class="chapter-copy">
-        ${meta(end.station, profile.location)}
+    ${capsuleStop('end', `
+        ${capsuleKicker(profile.location)}
         <h2 id="end-title">${heading(end.heading)}</h2>
-        <nav id="experience" class="departure-links" aria-label="${escape(labels.profileNavigation)}">
-          <a href="./experience/"><strong>${escape(experience.title)}</strong><small>${escape(labels.experienceDescription)}</small>${arrow('→')}</a>
-          ${profile.links.map(({ label, description, url }) => `<a href="${external(url)}"><strong>${escape(label)}</strong><small>${escape(description)}</small>${arrow()}</a>`).join('\n          ')}
-        </nav>
-      </div>
-    </section>
+        <p class="capsule-lead">${escape(end.caption)}</p>
+        <nav class="capsule-links" aria-label="${escape(labels.profileNavigation)}">
+          <a href="./experience/">${escape(experience.title)} ${arrow()}</a>
+          ${profile.links.map(({ label, description, url }) => `<a href="${external(url)}" title="${escape(description)}">${escape(label)} ${arrow()}</a>`).join('\n          ')}
+        </nav>`)}
   </main>
-  <aside class="relay" aria-label="${escape(relay.label)}" hidden>
-    <div id="relay-portrait" class="relay-portrait" aria-hidden="true"><span class="relay-fallback"><i></i><i></i></span></div>
-    <div class="relay-copy"><strong>${escape(relay.name)}</strong><p id="relay-message">${escape(relay.initialMessage)}</p></div>
-  </aside>
-  <div class="journey-meter" aria-hidden="true"><i></i></div>
+  <script type="application/json" id="capsule-stops">${route}</script>
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

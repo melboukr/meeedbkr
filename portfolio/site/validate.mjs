@@ -1,8 +1,5 @@
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const reservedProjectIds = new Set([
-  'start', 'projects', 'experience', 'end', 'world', 'journey', 'hero-title', 'end-title',
-  'plan-grid', 'hud-number', 'hud-station', 'hud-count', 'relay-portrait', 'relay-message',
-]);
+const fixedHomeIds = ['start', 'start-title', 'projects', 'experience', 'end', 'end-title', 'world', 'journey', 'capsule-stops'];
 
 function invalid(path, requirement) {
   throw new Error(`Invalid content.json at ${path}. ${requirement}`);
@@ -37,12 +34,18 @@ function webUrl(value, path) {
   return new URL(value);
 }
 
-function id(value, path, used, reserved) {
+function id(value, path, used) {
   string(value, path);
   if (!slugPattern.test(value)) invalid(path, 'Use lower-case letters and numbers separated by single hyphens.');
-  if (reserved?.has(value)) invalid(path, `“${value}” is reserved.`);
   if (used.has(value)) invalid(path, `“${value}” is already used.`);
   used.add(value);
+}
+
+function stopIds(value, path, used) {
+  for (const generated of [value, value + '-title']) {
+    if (used.has(generated)) invalid(path, `The generated anchor “${generated}” is already used.`);
+    used.add(generated);
+  }
 }
 
 function validateHeading(value, path) {
@@ -88,17 +91,15 @@ export function validateContent(content) {
   const journey = textFields(site.journey, 'journey', ['title', 'description']);
   for (const key of ['start', 'end']) {
     const path = `journey.${key}`;
-    const stop = textFields(journey[key], path, ['station', 'guidance']);
+    const stop = textFields(journey[key], path, ['caption']);
     if (stop.scene !== undefined) string(stop.scene, `${path}.scene`);
     validateHeading(stop.heading, `${path}.heading`);
   }
   string(journey.start.description, 'journey.start.description');
-  textFields(journey.relay, 'journey.relay', ['name', 'label', 'initialMessage']);
 
   const labels = textFields(site.labels, 'labels', [
-    'skipProjects', 'skipLinks', 'scrollCue', 'profileNavigation', 'experienceDescription', 'skipContent',
-    'mainNavigation', 'projects', 'timeline', 'personal', 'allExperience', 'contributions', 'related',
-    'otherRoles', 'return', 'publicProfiles',
+    'profileNavigation', 'skipContent', 'mainNavigation', 'projects', 'timeline', 'personal',
+    'allExperience', 'contributions', 'related', 'otherRoles', 'return', 'publicProfiles', 'roleDetails',
   ]);
   const categories = textFields(labels.categories, 'labels.categories', ['work', 'personal']);
   textFields(labels.theme, 'labels.theme', ['label', 'toggle']);
@@ -107,12 +108,14 @@ export function validateContent(content) {
   const projects = list(site.projects, 'projects');
   if (!projects.length) invalid('projects', 'Add at least one project.');
   const projectIds = new Set();
+  const homeIds = new Set(fixedHomeIds);
   projects.forEach((value, index) => {
     const path = `projects[${index}]`;
     const project = textFields(value, path, [
-      'title', 'category', 'context', 'station', 'guidance', 'description', 'problem', 'contribution', 'decision', 'verified',
+      'title', 'category', 'context', 'caption', 'description', 'problem', 'contribution', 'decision', 'verified',
     ]);
-    id(project.id, `${path}.id`, projectIds, reservedProjectIds);
+    id(project.id, `${path}.id`, projectIds);
+    stopIds(project.id, `${path}.id`, homeIds);
     string(categories[project.category], `labels.categories.${project.category}`);
     if (project.scene !== undefined) string(project.scene, `${path}.scene`);
     list(project.stack, `${path}.stack`).forEach((tool, i) => string(tool, `${path}.stack[${i}]`));
@@ -126,12 +129,6 @@ export function validateContent(content) {
     }
   });
 
-  projects.forEach(({ id }, index) => {
-    if (projectIds.has(id + '-title') || reservedProjectIds.has(id + '-title')) {
-      invalid(`projects[${index}].id`, 'The generated heading ID collides with another anchor.');
-    }
-  });
-
   const experience = textFields(site.experience, 'experience', ['title', 'heading', 'description', 'lead', 'personalLead', 'relatedLead']);
   const roles = list(experience.roles, 'experience.roles');
   if (!roles.length) invalid('experience.roles', 'Add at least one role.');
@@ -140,6 +137,10 @@ export function validateContent(content) {
     const path = `experience.roles[${index}]`;
     const role = textFields(value, path, ['tag', 'title', 'employer', 'dates', 'summary', 'lead']);
     id(role.id, `${path}.id`, roleIds);
+    stopIds(`role-${role.id}`, `${path}.id`, homeIds);
+    for (const key of ['caption', 'scene', 'location']) {
+      if (role[key] !== undefined) string(role[key], `${path}.${key}`);
+    }
     list(role.contributions, `${path}.contributions`).forEach((contribution, i) => {
       textFields(contribution, `${path}.contributions[${i}]`, ['title', 'text']);
     });

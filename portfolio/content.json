@@ -18,12 +18,10 @@
     ]
   },
   "journey": {
-    "title": "Agentic AI Expedition",
+    "title": "Time Capsule",
     "description": "Explore Mohammed El-Boukri’s engineering work on agentic AI, MCP, retrieval, and data engineering.",
     "start": {
-      "station": "Introduction",
       "scene": "signal",
-      "guidance": "I’m Relay. Follow the copper signal to see how each system was built.",
       "heading": {
         "lines": [
           "I teach the",
@@ -31,23 +29,18 @@
         ],
         "emphasis": "to listen."
       },
-      "description": "At Oracle, I work with data scientists to build agents that explain what satellites see in a field. When an answer looks wrong, I trace it back to the measurement and the tool call."
+      "description": "At Oracle, I work with data scientists to build agents that explain what satellites see in a field. When an answer looks wrong, I trace it back to the measurement and the tool call.",
+      "caption": "Scroll to open the archive and move through my work."
     },
     "end": {
-      "station": "Departure",
       "scene": "exitBeacon",
-      "guidance": "That’s the last stop. You’ll find Mohammed’s work and profiles below.",
       "heading": {
         "lines": [
           "Find me"
         ],
         "emphasis": "elsewhere."
-      }
-    },
-    "relay": {
-      "name": "Relay",
-      "label": "Relay, expedition guide",
-      "initialMessage": "Follow the copper signal."
+      },
+      "caption": "Explore my code, work history, and professional profile."
     }
   },
   "projects": [
@@ -57,8 +50,6 @@
       "category": "work",
       "context": "Oracle · 2026",
       "scene": "mcp",
-      "station": "Tool Foundry",
-      "guidance": "The tools share one interface. The application can ask for the exact brief saved on a given date.",
       "description": "How do I retrieve the exact brief an agent published on Tuesday, even after the data changes?",
       "problem": "Agents needed a consistent way to query evidence. The application also needed to retrieve exactly what a brief contained on a given date.",
       "contribution": "I built the Python MCP server, wrapped query templates from the data team, and shared an Oracle Database connection pool across requests. I deployed the server to development OKE. I also built the separate FastAPI persistence service and added structured logs and OpenTelemetry instrumentation. The OKE logging DaemonSet forwards application logs to OCI Logging.",
@@ -90,7 +81,8 @@
             "label": "Insight & artifact storage"
           }
         ]
-      }
+      },
+      "caption": "The tools share one interface. The application can ask for the exact brief saved on a given date."
     },
     {
       "id": "evidence",
@@ -98,8 +90,6 @@
       "category": "work",
       "context": "Oracle · 2026",
       "scene": "evidence",
-      "station": "Evidence Array",
-      "guidance": "A separate evaluator checks each insight against its evidence.",
       "description": "A satellite flags an unusual field. Is there enough evidence to say why?",
       "problem": "Analysts needed a concise explanation of an observed risk, backed by measurements and clear about uncertainty.",
       "contribution": "I built the reasoning agent with candidate classification, targeted knowledge retrieval, structured outputs, and recovery for malformed responses.",
@@ -112,7 +102,8 @@
         "Langfuse",
         "Docker",
         "Helm"
-      ]
+      ],
+      "caption": "A separate evaluator checks each insight against its evidence."
     },
     {
       "id": "retrieval",
@@ -120,8 +111,6 @@
       "category": "work",
       "context": "Oracle · 2025",
       "scene": "archive",
-      "station": "Retrieval Archive",
-      "guidance": "This archive combines keyword search with vector retrieval.",
       "description": "An engineer asks one question. The answer might be in a paragraph, a table, or a code sample.",
       "problem": "Engineering questions could depend on prose, a table, a code example, or a record. Each called for a different retrieval approach.",
       "contribution": "I built a specialist retrieval prototype, connected Oracle APEX to the Python REST backend, and refactored database and embedder initialization.",
@@ -134,7 +123,8 @@
         "Oracle APEX",
         "Oracle Database",
         "OpenSearch"
-      ]
+      ],
+      "caption": "This archive combines keyword search with vector retrieval."
     },
     {
       "id": "marketplace",
@@ -142,8 +132,6 @@
       "category": "personal",
       "context": "Public data",
       "scene": "marketplace",
-      "station": "Dispatch Grid",
-      "guidance": "Follow an order from the risk ranking back to the evidence behind it.",
       "description": "An analyst has time to check 50 orders today. Which ones should go to the front of the queue?",
       "problem": "An operations analyst needs to prioritize late orders and trace a forecast or answer back to the underlying data.",
       "contribution": "I built a local Airflow pipeline for public Olist records, stored intermediate datasets in Parquet, trained and evaluated the model, and exposed the results through a FastAPI backend and a React dashboard.",
@@ -173,7 +161,8 @@
             "accessibleLabel": "Deadline rule precision, percent"
           }
         ]
-      }
+      },
+      "caption": "Follow an order from the risk ranking back to the evidence behind it."
     },
     {
       "id": "agents",
@@ -181,8 +170,6 @@
       "category": "personal",
       "context": "Reference implementations",
       "scene": "orchestrator",
-      "station": "Agent Workshop",
-      "guidance": "A fake model makes it possible to test all five agent workflows offline.",
       "description": "How can I tell whether the workflow broke or the model gave a different answer?",
       "problem": "Agent behavior is hard to debug when workflow state and model calls are tightly coupled.",
       "contribution": "I built a file assistant, a RAG example, a plan-and-execute workflow, a research workflow, and a writer-reviewer pair. The RAG example indexes Markdown with SQLite FTS5.",
@@ -193,7 +180,8 @@
         "Pydantic",
         "SQLite FTS5",
         "Ollama HTTP adapter"
-      ]
+      ],
+      "caption": "A fake model makes it possible to test all five agent workflows offline."
     },
     {
       "id": "taxi",
@@ -201,8 +189,6 @@
       "category": "personal",
       "context": "Public data",
       "scene": "taxi",
-      "station": "Data Line",
-      "guidance": "Replaying January preserved both the row count and the original load timestamp.",
       "description": "January is already in the warehouse. What happens if I run it again?",
       "problem": "A monthly load needs to recover from failures and rerun without duplicating facts.",
       "contribution": "I built an Airflow pipeline that checksums input files, validates and deduplicates trips, writes Parquet stages, and loads warehouse facts and marts.",
@@ -214,7 +200,8 @@
         "Polars",
         "Parquet",
         "Oracle Database"
-      ]
+      ],
+      "caption": "Replaying January preserved both the row count and the original load timestamp."
     }
   ],
   "experience": {
@@ -249,7 +236,9 @@
         "relatedProjects": [
           "mcp"
         ],
-        "employer": "Oracle"
+        "employer": "Oracle",
+        "scene": "ic2",
+        "caption": "I built typed tools, persistence, and telemetry for AI agents that work with satellite and weather data."
       },
       {
         "id": "ic1",
@@ -276,7 +265,9 @@
           "evidence",
           "retrieval"
         ],
-        "employer": "Oracle"
+        "employer": "Oracle",
+        "scene": "ic1",
+        "caption": "I worked with data scientists on evidence-grounded agents and built retrieval for enterprise applications."
       },
       {
         "id": "internship",
@@ -296,16 +287,14 @@
           }
         ],
         "relatedProjects": [],
-        "employer": "Oracle"
+        "employer": "Oracle",
+        "scene": "internship",
+        "caption": "I built a configurable APEX application and prototyped localization for structured files."
       }
     ]
   },
   "labels": {
-    "skipProjects": "Skip to project stories",
-    "skipLinks": "Skip to profile links",
-    "scrollCue": "Follow the signal",
     "profileNavigation": "Portfolio and profile links",
-    "experienceDescription": "My engineering experience",
     "skipContent": "Skip to content",
     "mainNavigation": "Main navigation",
     "projects": "Projects",
@@ -330,6 +319,7 @@
     "related": "Related case studies",
     "otherRoles": "Other roles",
     "return": "Return to the journey",
-    "publicProfiles": "Public profiles"
+    "publicProfiles": "Public profiles",
+    "roleDetails": "Read role details"
   }
 }

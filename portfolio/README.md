@@ -1,10 +1,10 @@
-# Portfolio
+# Time Capsule
 
-This portfolio uses Vite, TypeScript, and Three.js. The camera and Relay follow native scrolling. Project descriptions, case studies, experience pages, and links are generated as HTML so they work without WebGL or JavaScript.
+Scroll through a Three.js archive of Mohammed El-Boukri’s career and projects. Each chamber holds an artifact and a physical inscription. The final chamber contains the experience and profile links. Touch, a mouse wheel, or the usual keyboard scrolling commands move the camera in either direction. Tab focuses the in-world links. Reduced motion moves directly between chambers.
 
 ## Run locally
 
-Use Node.js 24 and run these commands from the `portfolio/` directory.
+Use Node.js 24 from `portfolio/`.
 
 ```sh
 npm ci
@@ -14,14 +14,12 @@ npm run build
 npm run preview
 ```
 
-Open the `/meeedbkr/` path on the URL printed by Vite. The legacy `/meeedbkr/portfolio/` path redirects to the journey. GitHub Actions checks pull requests and deploys the production build from `main`.
+Open the printed local URL under `/meeedbkr/`. The build produces a static site in `dist/`. The readable HTML archive also works with JavaScript or WebGL disabled.
 
-## Edit content
+## Edit the archive
 
-Edit [content.json](content.json) to update the homepage, case studies, Relay messages, public links, and career timeline. Save while the development server is running to reload the browser. Run `npm run build` to validate the content and generate the production pages in `dist/`.
+Update [content.json](content.json) and save to refresh the development preview. The opening and closing inscriptions are under `journey.start` and `journey.end`. Each project’s `caption` appears on its 3D plaque. Its longer contribution, decision and verified outcome appear in the readable archive.
 
-Add or reorder entries in `projects` to change the journey. Set `scene` to one of the existing scene names in the file to choose a modeled installation, or omit it for a generic installation. Keep project IDs stable so existing links keep working, and use those IDs in a role’s `relatedProjects` list. Add roles under `experience.roles`. Set the employer on each role and use its ID in `profile.currentRole` to change the role displayed on the homepage. A role’s ID becomes its path under `/meeedbkr/experience/`. After editing a role, open its direct URL and check its case-study links.
+Keep `experience.roles` newest first. The journey visits the roles from oldest to newest, then visits the `projects` in their array order. A new project automatically gets an artifact. Specify an existing `scene` to use a particular model. Keep IDs stable for links such as `/meeedbkr/#mcp` and `/meeedbkr/experience/ic2/`. Set `profile.links` to edit the physical links at the exit.
 
-For example, duplicate a personal project, give it the ID `field-notes`, replace the story and `guidance`, and remove `scene` and `exhibit` to use the default installation. Its direct link is `/meeedbkr/#field-notes`. To add an experience page, copy a role, give it a unique ID such as `research-engineer`, and set `"relatedProjects": ["field-notes"]`. The role appears on the timeline and at `/meeedbkr/experience/research-engineer/`.
-
-Use public-safe descriptions and absolute HTTPS or HTTP links. To add a category, add its display label to `labels.categories` and use the same key in a project’s `category`. Preview at 360 px and 390 px with keyboard navigation, both themes, reduced motion, and WebGL disabled. Space Grotesk and Instrument Serif are served locally from `public/fonts/`, with their licenses.
+The production workflow deploys pushes to `main`. The time capsule is developed separately on `portfolio-time-capsule`.

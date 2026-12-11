@@ -8,6 +8,12 @@ function loadContent() {
   return JSON.parse(readFileSync(new URL('../content.json', import.meta.url), 'utf8'));
 }
 
+function readStops(html) {
+  const script = html.match(/<script type="application\/json" id="capsule-stops">([^]*?)<\/script>/);
+  assert.ok(script, 'The complete route is embedded in the static HTML');
+  return JSON.parse(script[1]);
+}
+
 test('a JSON edit adds a stop and a career page in the chosen order', () => {
   const content = loadContent();
   const project = { ...content.projects[0], id: 'field-notes', title: 'Field notes' };
@@ -25,7 +31,13 @@ test('a JSON edit adds a stop and a career page in the chosen order', () => {
 
   const home = renderHome(content);
   const order = [...home.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(order, ['start', ...content.projects.map(entry => entry.id), 'end']);
+  assert.deepEqual(order, [
+    'start',
+    ...content.experience.roles.toReversed().map(entry => `role-${entry.id}`),
+    ...content.projects.map(entry => entry.id),
+    'end',
+  ]);
+  assert.deepEqual(readStops(home).map(stop => stop.id), order);
   assert.ok(home.includes(project.title));
   assert.ok(renderExperience(content).includes(role.id + '/'));
   const detail = renderExperience(content, role.id);
@@ -40,4 +52,33 @@ test('duplicate slugs and references to missing projects fail with the field pat
   content.projects.pop();
   content.experience.roles[0].relatedProjects = ['missing-project'];
   assert.throws(() => validateContent(content), /relatedProjects\[0\]/);
+});
+
+test('in-world links have accessible HTML equivalents and capsule markup escapes script closers', () => {
+  const content = loadContent();
+  const closingTag = '</script><script>unexpected()</script>';
+  content.journey.start.caption = closingTag;
+  const home = renderHome(content);
+  const stops = readStops(home);
+  assert.equal(stops[0].caption, closingTag);
+  assert.doesNotMatch(home, /<script>unexpected/);
+  assert.match(home, /<canvas id="world" aria-hidden="true" hidden>/);
+  assert.match(home, /id="projects" class="capsule-anchor"/);
+  assert.match(home, new RegExp(`id="role-${content.experience.roles.at(-1).id}"[^>]*>\\s*<span id="experience"`));
+  const timeline = renderExperience(content);
+  assert.ok(timeline.indexOf(content.experience.roles[0].title) < timeline.indexOf(content.experience.roles.at(-1).title));
+  assert.deepEqual(stops.at(-1).links.map(link => link.label), [
+    content.experience.title,
+    ...content.profile.links.map(link => link.label),
+  ]);
+  for (const stop of stops) {
+    for (const { url } of stop.links ?? []) assert.ok(home.includes('href="' + url + '"'));
+  }
+});
+
+test('generated role and project anchors cannot collide', () => {
+  const content = loadContent();
+  content.projects[0].id = 'role-' + content.experience.roles[0].id;
+  content.experience.roles[0].relatedProjects = [];
+  assert.throws(() => validateContent(content), /generated anchor/);
 });
