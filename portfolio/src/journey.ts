@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { createCompanion } from './companion';
+import { createRelayView } from './relay-view';
 
 type Theme = 'dark' | 'light';
 
@@ -28,6 +30,44 @@ export function createJourney(canvas: HTMLCanvasElement) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
+  const companion = createCompanion();
+  const relayView = createRelayView(renderer, canvas, companion.object);
+  const shadeScene = new THREE.Scene();
+  const shadeCamera = new THREE.Camera();
+  const shadeMaterial = new THREE.ShaderMaterial({
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: { tint: { value: new THREE.Color('#101313') }, portrait: { value: false } },
+    vertexShader: `
+      varying vec2 panelUv;
+      void main() {
+        panelUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 tint;
+      uniform bool portrait;
+      varying vec2 panelUv;
+      void main() {
+        float horizontal = 0.98 * (1.0 - smoothstep(0.14, 0.65, panelUv.x));
+        float bottom = (1.0 - smoothstep(0.02, 0.27, panelUv.y)) * 0.86;
+        float top = smoothstep(0.82, 1.0, panelUv.y) * 0.72;
+        float alpha = max(horizontal, max(bottom, top));
+        if (portrait) {
+          bottom = 0.98 * (1.0 - smoothstep(0.24, 0.65, panelUv.y));
+          top = 0.9 * smoothstep(0.76, 1.0, panelUv.y);
+          alpha = max(bottom, top);
+        }
+        gl_FragColor = vec4(tint, alpha);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), shadeMaterial);
+  shade.frustumCulled = false;
+  shadeScene.add(shade);
   const scene = new THREE.Scene();
   const fog = new THREE.FogExp2(palettes.dark.haze, 0.027);
   scene.fog = fog;
@@ -581,9 +621,9 @@ export function createJourney(canvas: HTMLCanvasElement) {
   });
 
   const intro = installations[0];
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
   let progress = 0;
+  let currentTheme: Theme = 'dark';
+  let guideReduced = false;
   let clockSeconds = 0;
   let portrait = false;
   let introScale = 1;
@@ -613,6 +653,14 @@ export function createJourney(canvas: HTMLCanvasElement) {
       motion.group.rotation[motion.axis] = motion.initial + motion.phase + motion.speed * animationTime;
     }
     renderer.render(scene, camera);
+    renderer.autoClear = false;
+    renderer.render(shadeScene, shadeCamera);
+    renderer.autoClear = true;
+
+    const station = Math.round(progress);
+    const movement = guideReduced ? 0 : Math.min(1, Math.abs(progress - station) * 2);
+    companion.update(performance.now() / 1000 + clockSeconds, station, movement, true, currentTheme, guideReduced);
+    relayView.render(currentTheme);
   }
 
   function resize() {
@@ -621,6 +669,7 @@ export function createJourney(canvas: HTMLCanvasElement) {
     if (!width || !height) return;
     const aspect = width / height;
     portrait = aspect < 0.91;
+    shadeMaterial.uniforms.portrait.value = window.matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
     introScale = portrait ? THREE.MathUtils.clamp(0.74 + (height - 640) / 700, 0.72, 1) : 1;
     intro.scale.setScalar(introScale);
     intro.position.y = floor * (1 - introScale);
@@ -635,6 +684,8 @@ export function createJourney(canvas: HTMLCanvasElement) {
   window.addEventListener('resize', resize);
 
   function setTheme(theme: Theme) {
+    currentTheme = theme;
+    shadeMaterial.uniforms.tint.value.set(theme === 'dark' ? '#101313' : '#eee7dc');
     const p = palettes[theme];
     materials.metal.color.setHex(p.metal);
     materials.panel.color.setHex(p.panel);
@@ -693,16 +744,12 @@ export function createJourney(canvas: HTMLCanvasElement) {
     render();
   }
 
-  function hitsInstallation(clientX: number, clientY: number) {
-    const index = Math.round(progress);
-    if (Math.abs(progress - index) > 0.12) return false;
-    const bounds = canvas.getBoundingClientRect();
-    pointer.set((clientX - bounds.left) / bounds.width * 2 - 1, 1 - (clientY - bounds.top) / bounds.height * 2);
-    raycaster.setFromCamera(pointer, camera);
-    return raycaster.intersectObject(installations[index], true).length > 0;
+  function setReduced(reduced: boolean) {
+    guideReduced = reduced;
+    render();
   }
 
   setTheme('dark');
   resize();
-  return { setProgress, setTheme, advanceTime, hitsInstallation };
+  return { setProgress, setTheme, setReduced, advanceTime, refresh: render };
 }

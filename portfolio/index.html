@@ -6,11 +6,12 @@
   <meta name="description" content="Mohammed El-Boukri, Software Engineer II at Oracle. Explore six case studies in agentic AI, MCP, retrieval, and data engineering.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111413">
-  <title>Mohammed El-Boukri · AI Engineering</title>
+  <title>Mohammed El-Boukri · Agentic AI Expedition</title>
   <link rel="canonical" href="https://melboukr.github.io/meeedbkr/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/expedition.css">
   <script>
     try {
       const preference = localStorage.getItem('observatory-theme');
@@ -18,20 +19,17 @@
     } catch {}
   </script>
 </head>
-<body>
-  <a class="skip-link" href="#projects">Skip to projects</a>
+<body class="expedition scroll-journey">
+  <a class="skip-link" href="#projects">Skip to project stories</a>
+  <a class="skip-link skip-end" href="#end">Skip to profile links</a>
   <div class="world" aria-hidden="true">
     <div class="fallback-art"><div class="fallback-center"></div></div>
     <canvas id="world" hidden></canvas>
     <div class="world-shade"></div>
   </div>
-  <header class="site-header">
-    <a class="wordmark" href="#start"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Mohammed<br>El-Boukri</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#projects" data-panel="projects">Projects</a>
-      <a href="./experience/">Experience</a>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Light theme" aria-pressed="false" title="Toggle theme" hidden><span aria-hidden="true">☼</span></button>
-    </nav>
+  <header class="site-header journey-header">
+    <p class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Mohammed<br>El-Boukri</span></p>
+    <div class="journey-status" aria-hidden="true"><span id="hud-station">Introduction</span><span><b id="hud-number">01</b><span class="hud-slash" id="hud-count"> / 08</span></span></div>
   </header>
   <main id="journey">
     <section class="chapter intro" id="start" aria-labelledby="hero-title" data-stop="0" data-station="Introduction">
@@ -39,175 +37,135 @@
         <p class="chapter-meta"><span>Software Engineer II</span><span aria-hidden="true"></span>Oracle</p>
         <h1 id="hero-title">I teach the<br>machine<br><em>to listen.</em></h1>
         <p class="description">I build AI agents and the Python services behind them, from the tools they call to the checks that verify their answers.</p>
-        <a class="action action-primary" href="#mcp">Explore projects <span aria-hidden="true">↘</span></a>
+        <p class="scroll-cue"><span aria-hidden="true">↓</span> Scroll to explore</p>
       </div>
     </section>
     <section class="chapter project-chapter" id="mcp" aria-labelledby="mcp-title" data-stop="1" data-station="Tool Foundry">
-      <div class="chapter-copy">
+      <span id="projects" class="route-anchor" aria-hidden="true"></span>
+      <div class="chapter-arrival">
+        <div class="chapter-copy">
         <p class="chapter-meta"><span>Tool Foundry</span><span aria-hidden="true"></span>Work · Oracle · 2026</p>
         <h2 id="mcp-title">MCP server and persistence</h2>
         <p class="description">Typed tools for retrieving data and saving complete agent outputs.</p>
-        <details class="case-source">
-          <summary class="action action-secondary">Read case study <span aria-hidden="true">↗</span></summary>
-          <div class="case-content"><dl>
+        </div>
+      </div>
+      <div class="project-story case-content">
+        <dl>
               <dt>Problem</dt><dd>Agents needed a consistent way to query evidence. The application also needed to retrieve exactly what a brief contained on a given date.</dd>
               <dt>My contribution</dt><dd>I built a Python MCP server with 17 typed tools for querying data, filtering by district, and storing and retrieving insights, added shared Oracle Database connection pooling, and deployed the tool server to development OKE. I also built the separate FastAPI persistence service and added structured logs and OpenTelemetry instrumentation. The OKE logging DaemonSet forwards application logs to OCI Logging.</dd>
               <dt>Design decision</dt><dd>I kept one tool contract for two storage paths. I validate a brief before atomically replacing its dated snapshot and retain the submitted JSON.</dd>
               <dt>Verified</dt><dd>Live tool calls passed development acceptance checks. The persistence service was merged separately.</dd>
             </dl>
-            <p class="stack">Python · MCP · FastAPI · Pydantic · Oracle Database · OKE · OpenTelemetry</p></div>
-        </details>
-        <button type="button" class="action action-secondary case-launch" data-case="mcp" hidden>Read case study <span aria-hidden="true">↗</span></button>
+            <p class="stack">Python · MCP · FastAPI · Pydantic · Oracle Database · OKE · OpenTelemetry</p>
       </div>
     </section>
     <section class="chapter project-chapter" id="evidence" aria-labelledby="evidence-title" data-stop="2" data-station="Evidence Array">
-      <div class="chapter-copy">
+      <div class="chapter-arrival">
+        <div class="chapter-copy">
         <p class="chapter-meta"><span>Evidence Array</span><span aria-hidden="true"></span>Work · Oracle · 2026</p>
         <h2 id="evidence-title">Evidence-grounded AI agent</h2>
         <p class="description">A reasoning workflow that checks whether its conclusions follow from the data.</p>
-        <details class="case-source">
-          <summary class="action action-secondary">Read case study <span aria-hidden="true">↗</span></summary>
-          <div class="case-content"><dl>
+        </div>
+      </div>
+      <div class="project-story case-content">
+        <dl>
               <dt>Problem</dt><dd>Analysts needed a concise explanation of an observed risk, backed by measurements and clear about uncertainty.</dd>
               <dt>My contribution</dt><dd>I built the reasoning agent with candidate classification, targeted knowledge retrieval, structured outputs, and recovery for malformed responses.</dd>
               <dt>Design decision</dt><dd>I kept source measurements deterministic and used a separate evaluator to accept or reject each generated insight.</dd>
               <dt>Verified</dt><dd>Development checks covered reasoning and output handling. I used Langfuse to inspect tool calls and evaluation results, with redacted trace exports.</dd>
             </dl>
-            <p class="stack">Python · Pydantic · knowledge retrieval · Langfuse · Docker · Helm</p></div>
-        </details>
-        <button type="button" class="action action-secondary case-launch" data-case="evidence" hidden>Read case study <span aria-hidden="true">↗</span></button>
+            <p class="stack">Python · Pydantic · knowledge retrieval · Langfuse · Docker · Helm</p>
       </div>
     </section>
     <section class="chapter project-chapter" id="retrieval" aria-labelledby="retrieval-title" data-stop="3" data-station="Retrieval Archive">
-      <div class="chapter-copy">
+      <div class="chapter-arrival">
+        <div class="chapter-copy">
         <p class="chapter-meta"><span>Retrieval Archive</span><span aria-hidden="true"></span>Work · Oracle · 2025</p>
         <h2 id="retrieval-title">Enterprise retrieval assistant</h2>
         <p class="description">Multi-agent search across text, tables, code, and structured records.</p>
-        <details class="case-source">
-          <summary class="action action-secondary">Read case study <span aria-hidden="true">↗</span></summary>
-          <div class="case-content"><dl>
+        </div>
+      </div>
+      <div class="project-story case-content">
+        <dl>
               <dt>Problem</dt><dd>Engineering questions could depend on prose, a table, a code example, or a record. Each called for a different retrieval approach.</dd>
               <dt>My contribution</dt><dd>I built a specialist retrieval prototype, connected Oracle APEX to the Python REST backend, and refactored database and embedder initialization.</dd>
               <dt>Design decision</dt><dd>Combine keyword and vector retrieval, then rerank. Exact technical names and similar phrasing both matter in enterprise search.</dd>
               <dt>Verified</dt><dd>The prototype, REST integration, and environment-specific initialization were implemented. Ingestion and the wider retrieval stack were team work.</dd>
             </dl>
-            <p class="stack">Python · Wayflow · Quart · Oracle APEX · Oracle Database · OpenSearch</p></div>
-        </details>
-        <button type="button" class="action action-secondary case-launch" data-case="retrieval" hidden>Read case study <span aria-hidden="true">↗</span></button>
+            <p class="stack">Python · Wayflow · Quart · Oracle APEX · Oracle Database · OpenSearch</p>
       </div>
     </section>
     <section class="chapter project-chapter" id="marketplace" aria-labelledby="marketplace-title" data-stop="4" data-station="Dispatch Grid">
-      <div class="chapter-copy">
+      <div class="chapter-arrival">
+        <div class="chapter-copy">
         <p class="chapter-meta"><span>Dispatch Grid</span><span aria-hidden="true"></span>Personal · Public data</p>
         <h2 id="marketplace-title">Marketplace Operations Copilot</h2>
         <p class="description">Delivery-risk ranking, demand forecasts, and cited answers in one dashboard.</p>
-        <details class="case-source">
-          <summary class="action action-secondary">Read case study <span aria-hidden="true">↗</span></summary>
-          <div class="case-content"><dl>
+        </div>
+      </div>
+      <div class="project-story case-content">
+        <dl>
               <dt>Problem</dt><dd>An operations analyst needs to prioritize late orders and trace a forecast or answer back to the underlying data.</dd>
               <dt>My contribution</dt><dd>I built the local flow from public Olist records through Airflow, Parquet, model training and evaluation, and a FastAPI and React dashboard.</dd>
               <dt>Design decision</dt><dd>I publish rankings, forecasts, metrics, and narration in one PostgreSQL transaction so the dashboard and chat refer to the same snapshot.</dd>
               <dt>Verified</dt><dd>A documented local run processed 99,441 orders. On the frozen test set, daily precision at 50 was 54.6% for CatBoost and 47.6% for a deadline-rule baseline.</dd>
             </dl>
-            <p class="stack">Airflow · Parquet · CatBoost · MLflow · PostgreSQL · FastAPI · React</p></div>
-        </details>
-        <button type="button" class="action action-secondary case-launch" data-case="marketplace" hidden>Read case study <span aria-hidden="true">↗</span></button>
+            <p class="stack">Airflow · Parquet · CatBoost · MLflow · PostgreSQL · FastAPI · React</p>
       </div>
     </section>
     <section class="chapter project-chapter" id="agents" aria-labelledby="agents-title" data-stop="5" data-station="Agent Workshop">
-      <div class="chapter-copy">
+      <div class="chapter-arrival">
+        <div class="chapter-copy">
         <p class="chapter-meta"><span>Agent Workshop</span><span aria-hidden="true"></span>Personal · Reference implementations</p>
         <h2 id="agents-title">Agentic Python Projects</h2>
         <p class="description">Five small agents with explicit tool contracts and offline tests.</p>
-        <details class="case-source">
-          <summary class="action action-secondary">Read case study <span aria-hidden="true">↗</span></summary>
-          <div class="case-content"><dl>
+        </div>
+      </div>
+      <div class="project-story case-content">
+        <dl>
               <dt>Problem</dt><dd>Agent behavior is hard to debug when workflow state and model calls are tightly coupled.</dd>
               <dt>My contribution</dt><dd>I built a file assistant, a RAG example, a plan-and-execute workflow, a research workflow, and a writer-reviewer pair. The RAG example indexes Markdown with SQLite FTS5.</dd>
               <dt>Design decision</dt><dd>I injected a model interface so a deterministic fake can exercise tools, state transitions, and errors without a live model.</dd>
               <dt>Verified</dt><dd>The reference implementations have command-line entry points and offline tests. The live Ollama examples were not verified.</dd>
             </dl>
-            <p class="stack">Python · Pydantic · SQLite FTS5 · Ollama HTTP adapter</p></div>
-        </details>
-        <button type="button" class="action action-secondary case-launch" data-case="agents" hidden>Read case study <span aria-hidden="true">↗</span></button>
+            <p class="stack">Python · Pydantic · SQLite FTS5 · Ollama HTTP adapter</p>
       </div>
     </section>
     <section class="chapter project-chapter" id="taxi" aria-labelledby="taxi-title" data-stop="6" data-station="Data Line">
-      <div class="chapter-copy">
+      <div class="chapter-arrival">
+        <div class="chapter-copy">
         <p class="chapter-meta"><span>Data Line</span><span aria-hidden="true"></span>Personal · Public data</p>
         <h2 id="taxi-title">NYC Taxi Data Engineering Lab</h2>
         <p class="description">A replayable batch pipeline from raw trip files to warehouse facts.</p>
-        <details class="case-source">
-          <summary class="action action-secondary">Read case study <span aria-hidden="true">↗</span></summary>
-          <div class="case-content"><dl>
+        </div>
+      </div>
+      <div class="project-story case-content">
+        <dl>
               <dt>Problem</dt><dd>A monthly load needs to recover from failures and rerun without duplicating facts.</dd>
               <dt>My contribution</dt><dd>I built an Airflow pipeline that checksums input files, validates and deduplicates trips, writes Parquet stages, and loads warehouse facts and marts.</dd>
               <dt>Design decision</dt><dd>I kept intermediate files immutable and committed the warehouse records with a batch ledger. Retries can reuse checked stages and roll back failed loads.</dd>
               <dt>Verified</dt><dd>Local runs reconciled 5,771,745 fact rows across two months. Replaying January preserved the committed count and load timestamp.</dd>
             </dl>
-            <p class="stack">Airflow · DuckDB · Polars · Parquet · Oracle Database</p></div>
-        </details>
-        <button type="button" class="action action-secondary case-launch" data-case="taxi" hidden>Read case study <span aria-hidden="true">↗</span></button>
+            <p class="stack">Airflow · DuckDB · Polars · Parquet · Oracle Database</p>
       </div>
     </section>
     <section class="chapter departure" id="end" aria-labelledby="end-title" data-stop="7" data-station="Departure">
       <div class="chapter-copy">
         <p class="chapter-meta"><span>Departure</span><span aria-hidden="true"></span>Casablanca, Morocco</p>
         <h2 id="end-title">Find me<br><em>elsewhere.</em></h2>
-        <nav class="departure-links" aria-label="Portfolio and profile links">
+        <nav id="experience" class="departure-links" aria-label="Portfolio and profile links">
           <a href="./experience/"><strong>Experience</strong><small>My work at Oracle</small><span aria-hidden="true">→</span></a>
           <a href="https://github.com/melboukr"><strong>GitHub</strong><small>Code and experiments</small><span aria-hidden="true">↗</span></a>
           <a href="https://www.linkedin.com/in/melboukr/"><strong>LinkedIn</strong><small>Connect with me</small><span aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </section>
-    <aside id="projects" class="inline-panel" aria-labelledby="projects-title">
-      <div class="panel-content" data-panel-content="projects">
-        <h2 id="projects-title">Projects</h2>
-        <h3 class="route-group">Work projects <span>Oracle</span></h3>
-        <ol class="route-index">
-          <li><a href="#mcp"><span class="route-number">01</span><span><strong>Tool Foundry</strong><small>MCP & persistence</small></span><span class="menu-arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="#evidence"><span class="route-number">02</span><span><strong>Evidence Array</strong><small>AI reasoning</small></span><span class="menu-arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="#retrieval"><span class="route-number">03</span><span><strong>Retrieval Archive</strong><small>Enterprise assistant</small></span><span class="menu-arrow" aria-hidden="true">↗</span></a></li>
-        </ol>
-        <h3 class="route-group">Personal projects</h3>
-        <ol class="route-index" start="4">
-          <li><a href="#marketplace"><span class="route-number">04</span><span><strong>Dispatch Grid</strong><small>Marketplace operations</small></span><span class="menu-arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="#agents"><span class="route-number">05</span><span><strong>Agent Workshop</strong><small>Python agents</small></span><span class="menu-arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="#taxi"><span class="route-number">06</span><span><strong>Data Line</strong><small>NYC Taxi data</small></span><span class="menu-arrow" aria-hidden="true">↗</span></a></li>
-        </ol>
-      </div>
-    </aside>
-    <aside id="experience" class="inline-panel" aria-labelledby="experience-title">
-      <div class="panel-content" data-panel-content="experience">
-        <h2 id="experience-title">Experience</h2><p>Oracle · Casablanca, Morocco</p>
-        <ol class="timeline">
-        <li><div><h3>Software Engineer II (IC2)</h3><p>Oct 2026 – Present</p></div><p>I build typed agent tools, persistence services, and observability for AI workflows running on Kubernetes.</p></li>
-        <li><div><h3>Software Engineer I (IC1)</h3><p>Jul 2024 – Oct 2026</p></div><p>I worked with data scientists on agent reasoning and evaluation, built enterprise retrieval workflows, and deployed AI services.</p></li>
-        <li><div><h3>Software Engineering Intern</h3><p>Jan 2024 – Jul 2024</p></div><p>I built a configurable Oracle APEX application and prototyped structured-file localization.</p></li>
-      </ol>
-        <p><a href="./experience/">Explore my Oracle experience <span aria-hidden="true">→</span></a></p>
-        <nav class="external" aria-label="Public profiles"><a href="https://github.com/melboukr">GitHub ↗</a><a href="https://www.linkedin.com/in/melboukr/">LinkedIn ↗</a></nav>
-      </div>
-    </aside>
   </main>
-  <nav class="journey-hud" aria-label="Journey controls" hidden>
-    <div class="hud-location">
-      <p><span id="hud-number">01</span><span id="hud-count" class="hud-slash"> / 08</span><span id="hud-station">Introduction</span></p>
-      <div class="journey-track" aria-hidden="true"><i></i></div>
-    </div>
-    <p class="hud-guide" aria-hidden="true"><span id="hud-guide">Scroll to travel</span></p>
-    <div class="hud-controls">
-      <button id="previous-stop" type="button" aria-label="Previous stop" title="Previous stop"><span aria-hidden="true">←</span></button>
-      <button id="next-stop" type="button" aria-label="Next stop" title="Next stop"><span aria-hidden="true">→</span></button>
-    </div>
-  </nav>
-  <dialog id="panel" aria-labelledby="panel-title">
-    <div class="dialog-surface">
-      <button id="close-panel" type="button" aria-label="Close panel"><span aria-hidden="true">×</span></button>
-      <div id="panel-body"></div>
-    </div>
-  </dialog>
+  <aside class="relay" aria-label="Relay, expedition guide" hidden>
+    <div id="relay-portrait" class="relay-portrait" aria-hidden="true"><span class="relay-fallback"><i></i><i></i></span></div>
+    <div class="relay-copy"><strong>Relay</strong><p id="relay-message">Scroll to follow the route.</p></div>
+  </aside>
+  <div class="journey-meter" aria-hidden="true"><i></i></div>
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

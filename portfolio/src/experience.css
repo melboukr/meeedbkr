@@ -186,3 +186,21 @@
   .career-orbit { opacity: .22; right: -4%; width: min(49vw, 15rem); }
   .career-orbit > span { display: none; }
 }
+
+.career-role { position: relative; }
+.career-role :is(.career-role-meta, h3, p) { position: relative; }
+.career-role::before {
+  content: ""; position: absolute; inset: 5px -8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--control) 54%, transparent);
+  border: 1px solid var(--line); box-shadow: inset 0 1px #fff2d41a, 0 3px #080a092b;
+  opacity: 0; pointer-events: none;
+}
+.career-role:is(:hover, :focus-visible)::before { opacity: 1; }
+.career-role .career-arrow {
+  position: relative; border-radius: 6px; background: var(--control);
+  box-shadow: inset 0 1px #fff2d433, inset 0 -2px #090b0a42, 0 2px #0c0d0c2b;
+}
+.career-page .theme-toggle { box-shadow: inset 0 1px #fff2d433, inset 0 -2px #090b0a42, 0 2px #0c0d0c2b; }
+@media (prefers-reduced-motion: no-preference) {
+  .career-role::before { transition: opacity 150ms ease; }
+}

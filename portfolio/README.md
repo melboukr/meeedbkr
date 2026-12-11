@@ -1,6 +1,6 @@
 # Portfolio
 
-This GitHub Pages portfolio uses Vite, TypeScript, and Three.js. A full-screen 3D world follows native scrolling through an introduction, six project stops, and a departure with public profile links. The chapters, case studies, and direct links live in HTML. Visitors can navigate with the arrow keys, on-screen controls, or Projects index.
+This GitHub Pages portfolio uses Vite, TypeScript, and Three.js. A full-screen 3D world follows native scrolling through an introduction, six project stops, and a departure with public profile links. The chapters, case studies, and direct links live in HTML. This edition uses native scrolling throughout the journey.
 
 Use Node.js 24 from this directory.
 
@@ -18,3 +18,9 @@ Keep chapter IDs stable for shared links. The order of chapters in `index.html` 
 Space Grotesk and Instrument Serif are served locally from `public/fonts/`. Each font’s Open Font License is included alongside it.
 
 The `experience/` directory holds the Oracle career overview and the three role pages. Each route is listed as an HTML input in `vite.config.ts` so it works as a direct link on GitHub Pages.
+
+## Robot-guided edition
+
+Relay is a procedural 3D robot that accompanies the visitor and comments on each project as it comes into view. Native scrolling holds the camera at an installation for its story, then moves it into the next space. All project details stay in the document and work on direct links.
+
+The 3D world and Relay share one canvas. The journey follows the device or the theme saved from the Experience pages. With WebGL disabled, the full story uses a static background and guide icon. Reduced-motion mode cuts between stops and holds the companion still.
